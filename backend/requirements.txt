@@ -2,3 +2,9 @@ fastapi
 uvicorn[standard]
 python-dotenv
 pydantic
+google-genai
+sqlalchemy
+psycopg[binary]
+httpx
+google-api-python-client
+google-auth-oauthlib
