@@ -1,0 +1,139 @@
+<svg width="600" height="800" viewBox="0 0 600 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyGrad" x1="300" y1="0" x2="300" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F9F8"/>
+      <stop offset="65%" stop-color="#E1F1EE"/>
+      <stop offset="100%" stop-color="#F7B49C" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="hillBack" x1="120" y1="120" x2="520" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F3D3E"/>
+      <stop offset="100%" stop-color="#136F63"/>
+    </linearGradient>
+    <linearGradient id="hillMid" x1="400" y1="220" x2="100" y2="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A8A7B"/>
+      <stop offset="100%" stop-color="#136F63"/>
+    </linearGradient>
+    <linearGradient id="hillFore" x1="0" y1="450" x2="600" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#136F63"/>
+      <stop offset="100%" stop-color="#0F3D3E"/>
+    </linearGradient>
+    <linearGradient id="pathGrad" x1="320" y1="420" x2="260" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7B49C" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#F7B49C"/>
+      <stop offset="100%" stop-color="#F27059"/>
+    </linearGradient>
+    <linearGradient id="orbGrad" x1="390" y1="430" x2="495" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F7B49C"/>
+      <stop offset="100%" stop-color="#F27059"/>
+    </linearGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0F3D3E" flood-opacity="0.18"/>
+    </filter>
+    <filter id="cardShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0F3D3E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="600" height="800" fill="url(#skyGrad)"/>
+
+  <!-- Soft Peach & White Clouds -->
+  <g opacity="0.92">
+    <path d="M350 135C350 112.909 367.909 95 390 95C404.8 95 417.7 103.0 424.6 115.0C430.5 110.6 437.8 108 445.7 108C465.2 108 481 123.8 481 143.3C481 144.4 480.9 145.5 480.8 146.5C494.1 150.2 504 162.4 504 177C504 194.7 489.7 209 472 209H356C335.6 209 319 192.4 319 172C319 153.2 333.1 137.7 351.3 135.3C350.4 135.1 350 135 350 135Z" fill="#FFFFFF"/>
+    <path d="M475 78C475 64.7 485.7 54 499 54C507.8 54 515.5 58.7 519.7 65.8C523.3 63.1 527.8 61.5 532.6 61.5C544.4 61.5 554 71.1 554 82.9C554 83.6 553.9 84.3 553.9 84.9C562.0 87.2 568 94.7 568 103.5C568 114.3 559.3 123 548.5 123H478.5C466.1 123 456 112.9 456 100.5C456 88.9 464.8 79.4 476.1 78.1L475 78Z" fill="#F7B49C" fill-opacity="0.45"/>
+  </g>
+
+  <!-- Layered Acoustic Hills (Teal & Deep Teal) -->
+  <path d="M0 190C115 165 185 275 305 310C425 345 505 245 600 285V520H0V190Z" fill="url(#hillBack)"/>
+  <path d="M0 325C130 295 235 230 355 250C475 270 530 185 600 170V540H0V325Z" fill="url(#hillMid)" opacity="0.88"/>
+  <path d="M0 435C165 385 330 475 470 430C530 410 570 390 600 385V800H0V435Z" fill="#178577" opacity="0.55"/>
+
+  <!-- Foreground Landscape & Glowing Coral/Peach Action Path -->
+  <path d="M0 470C170 455 270 435 390 465C490 490 555 505 600 500V800H0V470Z" fill="url(#hillFore)"/>
+  <path d="M312 455C298 505 388 532 372 588C354 652 152 678 135 800H376C395 702 496 655 475 572C456 498 354 492 342 455H312Z" fill="url(#pathGrad)"/>
+
+  <!-- Stylized Acoustic Soundwave Rings behind Main Card -->
+  <circle cx="195" cy="300" r="118" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="195" cy="300" r="88" stroke="#F7B49C" stroke-opacity="0.32" stroke-width="2"/>
+
+  <!-- Floating ECHO Meeting Card (Center-Left) -->
+  <g filter="url(#cardShadow)">
+    <rect x="78" y="210" width="248" height="176" rx="22" fill="#FFFFFF"/>
+    <!-- Card Top Header Bar -->
+    <rect x="98" y="232" width="208" height="44" rx="12" fill="#0F3D3E"/>
+    <circle cx="122" cy="254" r="11" fill="#F27059"/>
+    <path d="M122 248V260M117 254H127" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Waveform Bars in Coral & Peach -->
+    <rect x="150" y="248" width="5" height="12" rx="2.5" fill="#F7B49C"/>
+    <rect x="160" y="243" width="5" height="22" rx="2.5" fill="#F27059"/>
+    <rect x="170" y="246" width="5" height="16" rx="2.5" fill="#FFFFFF"/>
+    <rect x="180" y="241" width="5" height="26" rx="2.5" fill="#F7B49C"/>
+    <rect x="190" y="247" width="5" height="14" rx="2.5" fill="#F27059"/>
+    <rect x="212" y="249" width="76" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.22"/>
+
+    <!-- Extracted Task Row 1 -->
+    <rect x="98" y="290" width="208" height="36" rx="10" fill="#F4F9F8"/>
+    <circle cx="118" cy="308" r="9" fill="#136F63"/>
+    <path d="M114 308L117 311L123 305" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="136" y="303" width="108" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.78"/>
+    <rect x="256" y="301" width="38" height="14" rx="7" fill="#F7B49C"/>
+
+    <!-- Extracted Task Row 2 -->
+    <rect x="98" y="336" width="208" height="36" rx="10" fill="#F4F9F8"/>
+    <circle cx="118" cy="354" r="9" fill="#F27059"/>
+    <path d="M114 354L117 357L123 351" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="136" y="349" width="92" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.58"/>
+    <rect x="256" y="347" width="38" height="14" rx="7" fill="#136F63" fill-opacity="0.2"/>
+  </g>
+
+  <!-- Floating Calendar Sync Card (Top-Right) -->
+  <g filter="url(#softShadow)">
+    <rect x="358" y="256" width="160" height="96" rx="18" fill="#FFFFFF"/>
+    <rect x="358" y="256" width="160" height="28" rx="18" fill="#F27059"/>
+    <rect x="358" y="272" width="160" height="12" fill="#F27059"/>
+    <circle cx="384" cy="270" r="4" fill="#FFFFFF"/>
+    <circle cx="492" cy="270" r="4" fill="#FFFFFF"/>
+    <rect x="378" y="298" width="44" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.8"/>
+    <rect x="378" y="316" width="84" height="8" rx="4" fill="#136F63" fill-opacity="0.35"/>
+    <circle cx="486" cy="316" r="14" fill="#F4F9F8"/>
+    <path d="M480 316L484 320L493 311" stroke="#136F63" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Stylized Geometric Trees (echoing reference composition in ECHO palette) -->
+  <g>
+    <rect x="96" y="472" width="10" height="58" rx="5" fill="#0F3D3E"/>
+    <circle cx="101" cy="452" r="36" fill="#F7B49C"/>
+    <circle cx="72" cy="472" r="24" fill="#136F63"/>
+    <circle cx="132" cy="476" r="22" fill="#F27059"/>
+  </g>
+
+  <!-- Friendly Minimal ECHO AI Companion Orb on the Action Path -->
+  <g filter="url(#softShadow)">
+    <!-- Soft shadow on path -->
+    <ellipse cx="436" cy="616" rx="58" ry="16" fill="#0F3D3E" fill-opacity="0.22"/>
+    <!-- Echo Wave Antennas / Ears -->
+    <path d="M362 502C348 518 348 544 362 560" stroke="#F7B49C" stroke-width="7" stroke-linecap="round"/>
+    <path d="M510 502C524 518 524 544 510 560" stroke="#F7B49C" stroke-width="7" stroke-linecap="round"/>
+    <path d="M344 488C324 514 324 548 344 574" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round"/>
+    <path d="M528 488C548 514 548 548 528 574" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="5" stroke-linecap="round"/>
+    <!-- Companion Body -->
+    <rect x="372" y="468" width="128" height="134" rx="56" fill="url(#orbGrad)"/>
+    <!-- Face Visor -->
+    <rect x="394" y="504" width="84" height="44" rx="22" fill="#0F3D3E"/>
+    <circle cx="418" cy="524" r="6" fill="#FFFFFF"/>
+    <circle cx="454" cy="524" r="6" fill="#FFFFFF"/>
+    <path d="M428 535C433 540 439 540 444 535" stroke="#F7B49C" stroke-width="3" stroke-linecap="round"/>
+    <!-- Coral Resonance Badge on Chest -->
+    <circle cx="436" cy="574" r="11" fill="#FFFFFF" fill-opacity="0.9"/>
+    <circle cx="436" cy="574" r="5" fill="#F27059"/>
+  </g>
+
+  <!-- Floating Milestone Pebbles & Sparkles -->
+  <circle cx="176" cy="642" r="12" fill="#F7B49C" fill-opacity="0.85"/>
+  <circle cx="198" cy="648" r="8" fill="#FFFFFF" fill-opacity="0.75"/>
+  <circle cx="516" cy="614" r="11" fill="#F7B49C"/>
+  <circle cx="536" cy="618" r="7" fill="#F27059"/>
+  <path d="M262 152L266 164L278 168L266 172L262 184L258 172L246 168L258 164L262 152Z" fill="#F27059"/>
+  <path d="M518 202L521 210L529 213L521 216L518 224L515 216L507 213L515 210L518 202Z" fill="#136F63"/>
+</svg>

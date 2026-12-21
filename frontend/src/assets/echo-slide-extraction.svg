@@ -1,0 +1,71 @@
+<svg width="640" height="440" viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgExt" x1="0" y1="0" x2="640" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F9F8"/>
+      <stop offset="60%" stop-color="#E4F2EF"/>
+      <stop offset="100%" stop-color="#F7B49C" stop-opacity="0.32"/>
+    </linearGradient>
+    <filter id="extShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0F3D3E" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="440" rx="22" fill="url(#bgExt)"/>
+  <circle cx="560" cy="70" r="95" fill="#F7B49C" fill-opacity="0.28"/>
+  <circle cx="75" cy="380" r="110" fill="#136F63" fill-opacity="0.1"/>
+
+  <!-- Left Transcript Card -->
+  <g filter="url(#extShadow)">
+    <rect x="34" y="46" width="256" height="348" rx="18" fill="#FFFFFF"/>
+    <rect x="34" y="46" width="256" height="52" rx="18" fill="#0F3D3E"/>
+    <rect x="34" y="80" width="256" height="18" fill="#0F3D3E"/>
+    <circle cx="62" cy="72" r="10" fill="#F27059"/>
+    <rect x="82" y="67" width="120" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.9"/>
+
+    <!-- Transcript lines + highlighted evidence -->
+    <rect x="54" y="120" width="176" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.16"/>
+    <rect x="54" y="140" width="210" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.16"/>
+    <rect x="50" y="164" width="222" height="52" rx="10" fill="#F7B49C" fill-opacity="0.32" stroke="#F27059" stroke-width="1.5"/>
+    <rect x="62" y="178" width="192" height="9" rx="4.5" fill="#0F3D3E" fill-opacity="0.82"/>
+    <rect x="62" y="195" width="146" height="9" rx="4.5" fill="#0F3D3E" fill-opacity="0.65"/>
+
+    <rect x="54" y="236" width="188" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.14"/>
+    <rect x="50" y="260" width="222" height="52" rx="10" fill="#136F63" fill-opacity="0.1" stroke="#136F63" stroke-width="1.5"/>
+    <rect x="62" y="274" width="184" height="9" rx="4.5" fill="#0F3D3E" fill-opacity="0.82"/>
+    <rect x="62" y="291" width="132" height="9" rx="4.5" fill="#0F3D3E" fill-opacity="0.65"/>
+
+    <rect x="54" y="334" width="160" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.14"/>
+    <rect x="54" y="354" width="196" height="10" rx="5" fill="#0F3D3E" fill-opacity="0.14"/>
+  </g>
+
+  <!-- Connector Arrow -->
+  <path d="M298 220H342" stroke="#F27059" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="5 5"/>
+  <circle cx="322" cy="220" r="16" fill="#F27059"/>
+  <path d="M318 214L326 220L318 226" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right Extracted Tasks + Confidence Cards -->
+  <g filter="url(#extShadow)">
+    <rect x="350" y="64" width="256" height="142" rx="18" fill="#FFFFFF"/>
+    <rect x="370" y="84" width="96" height="22" rx="11" fill="#F27059" fill-opacity="0.16"/>
+    <rect x="382" y="92" width="72" height="6" rx="3" fill="#F27059"/>
+    <rect x="498" y="84" width="88" height="22" rx="11" fill="#136F63" fill-opacity="0.12"/>
+    <rect x="512" y="92" width="60" height="6" rx="3" fill="#136F63"/>
+    <rect x="370" y="122" width="194" height="12" rx="6" fill="#0F3D3E"/>
+    <rect x="370" y="144" width="150" height="9" rx="4.5" fill="#0F3D3E" fill-opacity="0.45"/>
+    <rect x="370" y="168" width="110" height="20" rx="10" fill="#F4F9F8"/>
+    <circle cx="384" cy="178" r="5" fill="#136F63"/>
+    <rect x="396" y="175" width="70" height="6" rx="3" fill="#0F3D3E" fill-opacity="0.7"/>
+  </g>
+
+  <g filter="url(#extShadow)">
+    <rect x="350" y="232" width="256" height="142" rx="18" fill="#FFFFFF"/>
+    <rect x="370" y="252" width="96" height="22" rx="11" fill="#136F63" fill-opacity="0.14"/>
+    <rect x="382" y="260" width="72" height="6" rx="3" fill="#136F63"/>
+    <rect x="498" y="252" width="88" height="22" rx="11" fill="#F7B49C" fill-opacity="0.4"/>
+    <rect x="512" y="260" width="60" height="6" rx="3" fill="#0F3D3E"/>
+    <rect x="370" y="290" width="204" height="12" rx="6" fill="#0F3D3E"/>
+    <rect x="370" y="312" width="136" height="9" rx="4.5" fill="#0F3D3E" fill-opacity="0.45"/>
+    <rect x="370" y="336" width="132" height="20" rx="10" fill="#0F3D3E"/>
+    <rect x="386" y="343" width="100" height="6" rx="3" fill="#FFFFFF"/>
+  </g>
+</svg>

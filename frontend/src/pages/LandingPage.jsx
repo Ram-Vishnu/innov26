@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import LandingNavbar from '../components/LandingNavbar';
 import HeroIllustration from '../components/HeroIllustration';
+import UploadSection from '../components/UploadSection';
 import EchoLogo from '../components/EchoLogo';
 import './LandingPage.css';
 
@@ -157,6 +158,9 @@ export default function LandingPage() {
             <HeroIllustration />
           </div>
         </section>
+
+        {/* Upload Section right after Hero */}
+        <UploadSection />
 
         {/* 1. How ECHO Works */}
         <section className="landing-section" id="how-it-works">

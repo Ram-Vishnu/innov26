@@ -2,13 +2,14 @@ import { useState } from 'react';
 import {
   Calendar,
   Check,
-  FileText,
+  FolderOpen,
   GitBranch,
   ListChecks,
   Quote,
   Sparkles,
   X,
 } from 'lucide-react';
+import FileDropModal from './FileDropModal';
 import { sampleMeetingTranscript } from '../data/mockData';
 import {
   formatDisplayDate,
@@ -143,19 +144,25 @@ export function MeetingDetailModal({
   );
 }
 
-export function ProcessMeetingModal({ isOpen, isSubmitting, error, onClose, onSubmit }) {
-  const [meetingTitle, setMeetingTitle] = useState('');
-  const [transcript, setTranscript] = useState('');
+export function ProcessMeetingModal({
+  isOpen,
+  isSubmitting,
+  error,
+  initialTitle = '',
+  initialTranscript = '',
+  onClose,
+  onSubmit,
+}) {
+  const [meetingTitle, setMeetingTitle] = useState(initialTitle);
+  const [transcript, setTranscript] = useState(initialTranscript);
+  const [dropPickerOpen, setDropPickerOpen] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleLoadTextFile = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const text = await file.text();
-    setTranscript(text);
+  const handleFileConfirmed = (fileData) => {
+    setTranscript(fileData.transcript);
     if (!meetingTitle.trim()) {
-      setMeetingTitle(file.name.replace(/\.[^/.]+$/, ''));
+      setMeetingTitle(fileData.title);
     }
   };
 
@@ -181,93 +188,99 @@ export function ProcessMeetingModal({ isOpen, isSubmitting, error, onClose, onSu
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="process-modal-title">
-      <div className="modal-card">
-        <div className="modal-header">
-          <div>
-            <span className="modal-eyebrow">POST /meetings/process</span>
-            <h3 id="process-modal-title" className="modal-title">
-              Process Meeting Transcript
-            </h3>
-          </div>
-          <button
-            type="button"
-            className="modal-close-btn"
-            onClick={onClose}
-            disabled={isSubmitting}
-            aria-label="Close modal"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <form className="upload-form" onSubmit={handleSubmit}>
-          <label className="form-field">
-            <span>Meeting Title</span>
-            <input
-              type="text"
-              required
-              placeholder="e.g., Q1 Engineering Sprint Planning"
-              value={meetingTitle}
-              onChange={(e) => setMeetingTitle(e.target.value)}
-              disabled={isSubmitting}
-            />
-          </label>
-
-          <div className="form-field">
-            <div className="form-label-row">
-              <span>Meeting Transcript</span>
-              <div className="form-helper-actions">
-                <button
-                  type="button"
-                  className="text-action-btn"
-                  onClick={handleFillSample}
-                  disabled={isSubmitting}
-                >
-                  Load sample transcript
-                </button>
-                <label className="text-action-btn file-label-btn">
-                  <FileText size={13} />
-                  <span>Load .txt file</span>
-                  <input
-                    type="file"
-                    accept=".txt,.md"
-                    onChange={handleLoadTextFile}
-                    disabled={isSubmitting}
-                    hidden
-                  />
-                </label>
-              </div>
+    <>
+      <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="process-modal-title">
+        <div className="modal-card">
+          <div className="modal-header">
+            <div>
+              <span className="modal-eyebrow">POST /meetings/process</span>
+              <h3 id="process-modal-title" className="modal-title">
+                Process Meeting Transcript
+              </h3>
             </div>
-            <textarea
-              rows={6}
-              required
-              placeholder="Paste the meeting transcript here. Gemini will extract tasks, owners, priorities, due dates, and evidence quotes..."
-              value={transcript}
-              onChange={(e) => setTranscript(e.target.value)}
-              disabled={isSubmitting}
-            />
-          </div>
-
-          {error && <div className="modal-error-banner">{error}</div>}
-
-          <div className="modal-actions">
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="modal-close-btn"
               onClick={onClose}
               disabled={isSubmitting}
+              aria-label="Close modal"
             >
-              Cancel
-            </button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
-              <Sparkles size={15} />
-              <span>{isSubmitting ? 'Extracting Tasks...' : 'Extract Tasks with AI'}</span>
+              <X size={18} />
             </button>
           </div>
-        </form>
+
+          <form className="upload-form" onSubmit={handleSubmit}>
+            <label className="form-field">
+              <span>Meeting Title</span>
+              <input
+                type="text"
+                required
+                placeholder="e.g., Q1 Engineering Sprint Planning"
+                value={meetingTitle}
+                onChange={(e) => setMeetingTitle(e.target.value)}
+                disabled={isSubmitting}
+              />
+            </label>
+
+            <div className="form-field">
+              <div className="form-label-row">
+                <span>Meeting Transcript</span>
+                <div className="form-helper-actions">
+                  <button
+                    type="button"
+                    className="text-action-btn"
+                    onClick={handleFillSample}
+                    disabled={isSubmitting}
+                  >
+                    Load sample transcript
+                  </button>
+                  <button
+                    type="button"
+                    className="text-action-btn"
+                    onClick={() => setDropPickerOpen(true)}
+                    disabled={isSubmitting}
+                  >
+                    <FolderOpen size={13} />
+                    <span>Choose File</span>
+                  </button>
+                </div>
+              </div>
+              <textarea
+                rows={6}
+                required
+                placeholder="Paste the meeting transcript here or click Choose File to drag and drop..."
+                value={transcript}
+                onChange={(e) => setTranscript(e.target.value)}
+                disabled={isSubmitting}
+              />
+            </div>
+
+            {error && <div className="modal-error-banner">{error}</div>}
+
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+                <Sparkles size={15} />
+                <span>{isSubmitting ? 'Extracting Tasks...' : 'Extract Tasks with AI'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
-    </div>
+
+      <FileDropModal
+        isOpen={dropPickerOpen}
+        onClose={() => setDropPickerOpen(false)}
+        onFileConfirmed={handleFileConfirmed}
+      />
+    </>
   );
 }
 

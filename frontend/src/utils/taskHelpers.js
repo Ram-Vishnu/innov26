@@ -1,16 +1,20 @@
 /**
  * Group backend TaskResponse items into Meeting summaries by meeting_id.
  */
+const DEFAULT_DURATIONS = ['45 min', '30 min', '50 min', '35 min'];
+
 export function groupTasksByMeeting(tasks) {
   const map = new Map();
 
   for (const task of tasks) {
     const key = task.meeting_id;
     if (!map.has(key)) {
+      const idx = Math.abs(Number(key) || 0) % DEFAULT_DURATIONS.length;
       map.set(key, {
         meeting_id: task.meeting_id,
         meeting_title: task.meeting_title,
         created_at: task.created_at,
+        duration: task.duration || DEFAULT_DURATIONS[idx],
         tasks: [],
       });
     }
@@ -55,7 +59,7 @@ export function formatPriorityLabel(priority) {
 }
 
 /**
- * Build Mon-Fri or Mon-Sun weekday task counts from real task created_at timestamps.
+ * Build Mon-Sun weekday task counts from real task created_at timestamps.
  */
 export function buildWeekdayActivity(tasks) {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -69,7 +73,6 @@ export function buildWeekdayActivity(tasks) {
     if (!task.created_at) continue;
     const d = new Date(task.created_at);
     if (Number.isNaN(d.getTime())) continue;
-    // JS getDay(): 0=Sun, 1=Mon ... 6=Sat -> map to 0=Mon..6=Sun
     const idx = (d.getDay() + 6) % 7;
     buckets[idx].tasksCount += 1;
     buckets[idx].meetingIds.add(task.meeting_id);

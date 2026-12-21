@@ -1,0 +1,58 @@
+<svg width="420" height="300" viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="upBg" x1="0" y1="0" x2="420" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4F9F8"/>
+      <stop offset="65%" stop-color="#E3F2EF"/>
+      <stop offset="100%" stop-color="#F7B49C" stop-opacity="0.32"/>
+    </linearGradient>
+    <filter id="upShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0F3D3E" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="420" height="300" rx="22" fill="url(#upBg)"/>
+  <circle cx="355" cy="58" r="64" fill="#F7B49C" fill-opacity="0.32"/>
+  <circle cx="56" cy="248" r="72" fill="#136F63" fill-opacity="0.12"/>
+
+  <!-- Main Media Card -->
+  <g filter="url(#upShadow)">
+    <rect x="64" y="54" width="292" height="192" rx="20" fill="#FFFFFF"/>
+    <rect x="86" y="76" width="248" height="72" rx="14" fill="#0F3D3E"/>
+
+    <!-- Play / Video icon badge -->
+    <rect x="102" y="92" width="40" height="40" rx="11" fill="#F27059"/>
+    <path d="M117 104L129 112L117 120V104Z" fill="#FFFFFF"/>
+
+    <!-- Audio Waveform -->
+    <rect x="158" y="106" width="6" height="14" rx="3" fill="#F7B49C"/>
+    <rect x="170" y="98" width="6" height="30" rx="3" fill="#FFFFFF"/>
+    <rect x="182" y="103" width="6" height="20" rx="3" fill="#F27059"/>
+    <rect x="194" y="94" width="6" height="38" rx="3" fill="#F7B49C"/>
+    <rect x="206" y="102" width="6" height="22" rx="3" fill="#FFFFFF"/>
+    <rect x="218" y="107" width="6" height="12" rx="3" fill="#F27059"/>
+    <rect x="240" y="104" width="76" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.28"/>
+    <rect x="240" y="118" width="52" height="6" rx="3" fill="#F7B49C" fill-opacity="0.7"/>
+
+    <!-- Format Chips: MP4 / MOV / MP3 / WAV -->
+    <rect x="86" y="164" width="54" height="24" rx="12" fill="#F4F9F8" stroke="#136F63" stroke-opacity="0.22"/>
+    <rect x="98" y="173" width="30" height="6" rx="3" fill="#0F3D3E" fill-opacity="0.75"/>
+
+    <rect x="148" y="164" width="54" height="24" rx="12" fill="#F4F9F8" stroke="#136F63" stroke-opacity="0.22"/>
+    <rect x="160" y="173" width="30" height="6" rx="3" fill="#136F63"/>
+
+    <rect x="210" y="164" width="54" height="24" rx="12" fill="#F7B49C" fill-opacity="0.3"/>
+    <rect x="222" y="173" width="30" height="6" rx="3" fill="#0F3D3E"/>
+
+    <rect x="272" y="164" width="62" height="24" rx="12" fill="#F27059" fill-opacity="0.16"/>
+    <rect x="285" y="173" width="36" height="6" rx="3" fill="#F27059"/>
+
+    <!-- Generated Summary + Tasks Bar -->
+    <rect x="86" y="202" width="160" height="24" rx="12" fill="#136F63" fill-opacity="0.1"/>
+    <circle cx="102" cy="214" r="6" fill="#136F63"/>
+    <path d="M99.5 214L101.5 216L105 212" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="115" y="211" width="116" height="6" rx="3" fill="#0F3D3E" fill-opacity="0.75"/>
+
+    <circle cx="318" cy="214" r="16" fill="#F27059"/>
+    <path d="M318 220V208M313 213L318 208L323 213" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

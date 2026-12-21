@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, ListChecks, Sparkles } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, Sparkles } from 'lucide-react';
 import { formatDisplayDate } from '../utils/taskHelpers';
 
 export default function MeetingCard({ meeting, onViewDetails }) {
@@ -6,18 +6,20 @@ export default function MeetingCard({ meeting, onViewDetails }) {
   const approvedCount = meeting.tasks.filter((t) => t.status === 'approved').length;
   const completedCount = meeting.tasks.filter((t) => t.status === 'completed').length;
 
-  let badgeLabel = `${meeting.tasks.length} Tasks`;
+  let badgeLabel = meeting.statusLabel || 'Analyzed';
   let statusClass = 'status-badge--teal';
 
-  if (pendingCount > 0) {
-    badgeLabel = `${pendingCount} Pending Approval`;
-    statusClass = 'status-badge--coral';
-  } else if (completedCount === meeting.tasks.length && meeting.tasks.length > 0) {
-    badgeLabel = 'All Completed';
-    statusClass = 'status-badge--teal';
-  } else if (approvedCount > 0) {
-    badgeLabel = `${approvedCount} Approved`;
-    statusClass = 'status-badge--deep';
+  if (meeting.tasks.length > 0) {
+    if (pendingCount > 0) {
+      badgeLabel = `${pendingCount} Pending Approval`;
+      statusClass = 'status-badge--coral';
+    } else if (completedCount === meeting.tasks.length) {
+      badgeLabel = 'Completed';
+      statusClass = 'status-badge--teal';
+    } else if (approvedCount > 0) {
+      badgeLabel = `${approvedCount} Approved`;
+      statusClass = 'status-badge--deep';
+    }
   }
 
   return (
@@ -37,8 +39,8 @@ export default function MeetingCard({ meeting, onViewDetails }) {
               {formatDisplayDate(meeting.created_at)}
             </span>
             <span>
-              <ListChecks size={14} />
-              {meeting.tasks.length} extracted {meeting.tasks.length === 1 ? 'task' : 'tasks'}
+              <Clock size={14} />
+              {meeting.duration || '35 min'}
             </span>
           </div>
         </div>

@@ -2,7 +2,25 @@
   min-height: 100vh;
   background-color: var(--echo-bg);
   color: var(--echo-deep-teal);
+}
+
+.dashboard-shell {
+  width: 100%;
+}
+
+.workspace-alerts {
+  padding-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.workspace-page-pad {
+  padding-top: 30px;
   padding-bottom: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
 }
 
 .dashboard-main {
@@ -78,6 +96,13 @@
 .welcome-subtitle {
   font-size: 0.96rem;
   color: var(--echo-text-secondary);
+}
+
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 /* Statistics Cards */
@@ -740,7 +765,8 @@
   inset: 0;
   z-index: 100;
   background-color: rgba(15, 61, 62, 0.45);
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1018,5 +1044,465 @@
   .dashboard-banner {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Dedicated Page Helpers (View All links, Search Bar, Insights Grid) */
+.panel-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--echo-teal);
+  padding: 6px 12px;
+  border-radius: var(--echo-radius-pill);
+  background-color: var(--echo-bg);
+  border: 1px solid var(--echo-border);
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  white-space: nowrap;
+}
+
+.panel-link-btn:hover {
+  color: var(--echo-deep-teal);
+  border-color: var(--echo-teal);
+  background-color: var(--echo-teal-soft);
+}
+
+.page-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.search-input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 240px;
+  max-width: 380px;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--echo-text-muted);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--echo-deep-teal);
+  background-color: var(--echo-card);
+  border: 1px solid var(--echo-border-strong);
+  border-radius: var(--echo-radius-pill);
+  padding: 10px 16px 10px 38px;
+}
+
+.search-input:focus {
+  outline: 2px solid rgba(19, 111, 99, 0.2);
+  border-color: var(--echo-teal);
+}
+
+.compact-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.compact-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: var(--echo-radius-md);
+  border: 1px solid var(--echo-border);
+  background-color: var(--echo-bg);
+}
+
+.compact-task-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.compact-task-title {
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--echo-deep-teal);
+  margin-bottom: 3px;
+}
+
+.compact-task-meta {
+  font-size: 0.8rem;
+  color: var(--echo-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.insights-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 900px) {
+  .insights-kpi-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Full-Width Redesigned Dashboard Bands with Elaborate Ambient Backgrounds */
+.dash-fullpage {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-wide-container {
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 0 36px;
+  position: relative;
+  z-index: 1;
+}
+
+/* 1. Hero Band — Full-screen initial viewport matching navbar background */
+.dash-hero-band {
+  position: relative;
+  width: 100%;
+  min-height: calc(100svh - 76px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 40px 0 56px;
+  background:
+    radial-gradient(circle at 12% 78%, rgba(19, 111, 99, 0.14) 0%, transparent 46%),
+    radial-gradient(circle at 88% 72%, rgba(247, 180, 156, 0.3) 0%, transparent 44%),
+    linear-gradient(90deg, #e5f3f0 0%, #f4f9f8 52%, #fdeae2 100%);
+  border-bottom: 1px solid rgba(15, 61, 62, 0.08);
+}
+
+.dash-hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(40px);
+}
+
+.dash-hero-glow--teal {
+  width: 420px;
+  height: 420px;
+  left: -120px;
+  bottom: -160px;
+  background: rgba(19, 111, 99, 0.15);
+}
+
+.dash-hero-glow--peach {
+  width: 460px;
+  height: 460px;
+  right: -110px;
+  top: -150px;
+  background: rgba(247, 180, 156, 0.35);
+}
+
+.dash-hero-grid {
+  display: grid;
+  grid-template-columns: 0.96fr 1.04fr;
+  align-items: center;
+  gap: 56px;
+}
+
+.dash-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.dash-hero-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 3.8vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.13;
+  letter-spacing: -0.028em;
+  color: var(--echo-deep-teal);
+  margin-bottom: 20px;
+}
+
+.dash-hero-highlight {
+  color: var(--echo-coral);
+}
+
+.dash-hero-desc {
+  font-size: 1.06rem;
+  line-height: 1.66;
+  color: var(--echo-text-secondary);
+  margin-bottom: 32px;
+  max-width: 520px;
+}
+
+.dash-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* 2. Upload Band — Next full-height section revealed after scrolling */
+.dash-upload-band {
+  position: relative;
+  width: 100%;
+  min-height: calc(100svh - 76px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 72px 0;
+  background:
+    radial-gradient(circle at 82% 50%, rgba(242, 112, 89, 0.1) 0%, transparent 45%),
+    radial-gradient(circle at 20% 50%, rgba(19, 111, 99, 0.13) 0%, transparent 50%),
+    linear-gradient(135deg, #e7f3f0 0%, #f4f9f8 52%, #fdefea 100%);
+  border-bottom: 1px solid rgba(15, 61, 62, 0.08);
+}
+
+.dash-upload-accent {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.dash-upload-accent--left {
+  width: 320px;
+  height: 320px;
+  left: -100px;
+  top: -80px;
+  background: radial-gradient(circle, rgba(19, 111, 99, 0.14) 0%, transparent 70%);
+}
+
+.dash-upload-accent--right {
+  width: 360px;
+  height: 360px;
+  right: -90px;
+  bottom: -110px;
+  background: radial-gradient(circle, rgba(247, 180, 156, 0.42) 0%, transparent 70%);
+}
+
+.dash-upload-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  align-items: center;
+  gap: 56px;
+}
+
+.dash-upload-media {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.dash-upload-photo {
+  width: 100%;
+  max-width: 500px;
+  height: 300px;
+  object-fit: cover;
+  border-radius: 22px;
+  box-shadow: 0 20px 44px rgba(15, 61, 62, 0.16);
+  display: block;
+}
+
+.dash-upload-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 14px;
+}
+
+.dash-eyebrow {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--echo-teal);
+}
+
+.dash-upload-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.8vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--echo-deep-teal);
+}
+
+.dash-upload-desc {
+  font-size: 1.02rem;
+  color: var(--echo-text-secondary);
+  line-height: 1.65;
+  max-width: 520px;
+  margin-bottom: 6px;
+}
+
+.dash-upload-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dash-upload-formats {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--echo-text-muted);
+}
+
+/* 3. Recent Meetings Band — Full-width clean white surface with open rows */
+.dash-recent-band {
+  width: 100%;
+  background:
+    radial-gradient(circle at 92% 85%, rgba(247, 180, 156, 0.18) 0%, transparent 40%),
+    linear-gradient(180deg, #ffffff 0%, #f4f9f8 100%);
+  padding: 68px 0 88px;
+}
+
+.dash-recent-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--echo-border);
+  margin-bottom: 8px;
+}
+
+.dash-recent-heading {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--echo-deep-teal);
+  margin-bottom: 4px;
+}
+
+.dash-recent-sub {
+  font-size: 0.92rem;
+  color: var(--echo-text-muted);
+}
+
+.recent-meetings-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-meeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 20px 10px;
+  border-bottom: 1px solid var(--echo-border);
+  transition: background-color 0.16s ease;
+}
+
+.recent-meeting-row:hover {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+.recent-meeting-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  flex: 1;
+}
+
+.recent-meeting-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--echo-teal-soft);
+  color: var(--echo-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.recent-meeting-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.recent-meeting-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--echo-deep-teal);
+  margin-bottom: 5px;
+}
+
+.recent-meeting-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: var(--echo-text-muted);
+}
+
+.recent-meeting-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.recent-meeting-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 980px) {
+  .dash-wide-container {
+    padding: 0 22px;
+  }
+
+  .dash-hero-band,
+  .dash-upload-band {
+    min-height: auto;
+    padding: 48px 0;
+  }
+
+  .dash-recent-band {
+    padding: 48px 0;
+  }
+
+  .dash-hero-grid,
+  .dash-upload-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .dash-upload-photo {
+    max-width: 100%;
+    height: 250px;
+  }
+}
+
+@media (max-width: 640px) {
+  .recent-meeting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 18px 4px;
+  }
+
+  .recent-meeting-right {
+    width: 100%;
+    justify-content: space-between;
   }
 }

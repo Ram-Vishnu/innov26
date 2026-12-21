@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   CheckSquare,
+  ChevronDown,
   LayoutDashboard,
+  LogOut,
   Menu,
   RefreshCw,
+  User,
   Video,
   X,
 } from 'lucide-react';
@@ -12,25 +16,68 @@ import EchoLogo from './EchoLogo';
 import './Navbar.css';
 
 const navItems = [
-  { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
-  { id: 'meetings', label: 'Meetings', icon: Video },
-  { id: 'tasks', label: 'Tasks', icon: CheckSquare },
-  { id: 'insights', label: 'Insights', icon: BarChart3 },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/meetings', label: 'Meetings', icon: Video },
+  { to: '/tasks', label: 'Tasks', icon: CheckSquare },
+  { to: '/insights', label: 'Insights', icon: BarChart3 },
 ];
 
+function getStoredUser() {
+  try {
+    const raw = localStorage.getItem('echo_user_preview');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.name) {
+        return {
+          name: parsed.name,
+          email: parsed.email || 'workspace@echo.ai',
+        };
+      }
+    }
+  } catch {
+    // ignore malformed storage
+  }
+  return { name: 'Ananya Rao', email: 'ananya@echo.ai' };
+}
+
 export default function DashboardNavbar({
-  activeSection,
-  onSelectSection,
   health,
   isOfflineMode,
   isRefreshing,
   onRefresh,
 }) {
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [user] = useState(() => getStoredUser());
+  const profileRef = useRef(null);
 
-  const handleNavClick = (sectionId) => {
-    onSelectSection(sectionId);
+  useEffect(() => {
+    function handleOutsideClick(e) {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    }
+
+    function handleKeyDown(e) {
+      if (e.key === 'Escape') {
+        setProfileOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('echo_user_preview');
+    setProfileOpen(false);
     setMenuOpen(false);
+    navigate('/');
   };
 
   let statusLabel = 'Checking API...';
@@ -49,16 +96,15 @@ export default function DashboardNavbar({
         <EchoLogo to="/" />
 
         <nav className="dashboard-nav-links" aria-label="Dashboard Navigation">
-          {navItems.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              className={`navbar-link ${activeSection === id ? 'is-active' : ''}`}
-              onClick={() => handleNavClick(id)}
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`}
             >
               <Icon size={16} />
               <span>{label}</span>
-            </button>
+            </NavLink>
           ))}
         </nav>
 
@@ -79,6 +125,53 @@ export default function DashboardNavbar({
             <RefreshCw size={16} className={isRefreshing ? 'is-spinning' : ''} />
           </button>
 
+          {/* Profile Button + Dropdown */}
+          <div className="profile-menu-wrap" ref={profileRef}>
+            <button
+              type="button"
+              className="profile-trigger-btn"
+              aria-haspopup="menu"
+              aria-expanded={profileOpen}
+              aria-label="Open profile menu"
+              onClick={() => setProfileOpen((prev) => !prev)}
+            >
+              <span className="profile-avatar-circle" aria-hidden="true">
+                <User size={15} />
+              </span>
+              <span className="profile-trigger-label">Profile</span>
+              <ChevronDown
+                size={14}
+                className={`profile-chevron ${profileOpen ? 'is-open' : ''}`}
+              />
+            </button>
+
+            {profileOpen && (
+              <div className="profile-dropdown" role="menu">
+                <div className="profile-dropdown-header">
+                  <div className="profile-dropdown-avatar" aria-hidden="true">
+                    {user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="profile-dropdown-meta">
+                    <div className="profile-dropdown-name">{user.name}</div>
+                    <div className="profile-dropdown-email">{user.email}</div>
+                  </div>
+                </div>
+
+                <div className="profile-dropdown-divider" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="profile-logout-btn"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={15} />
+                  <span>Logout</span>
+                </button>
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
             className="mobile-menu-toggle"
@@ -92,17 +185,25 @@ export default function DashboardNavbar({
       </div>
 
       <div className={`mobile-drawer ${menuOpen ? 'is-open' : ''}`}>
-        {navItems.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className={`navbar-link ${activeSection === id ? 'is-active' : ''}`}
-            onClick={() => handleNavClick(id)}
+        {navItems.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) => `navbar-link ${isActive ? 'is-active' : ''}`}
+            onClick={() => setMenuOpen(false)}
           >
             <Icon size={16} />
             <span>{label}</span>
-          </button>
+          </NavLink>
         ))}
+
+        <div className="mobile-profile-box">
+          <div className="profile-dropdown-name">{user.name}</div>
+          <button type="button" className="profile-logout-btn" onClick={handleLogout}>
+            <LogOut size={15} />
+            <span>Logout</span>
+          </button>
+        </div>
       </div>
     </header>
   );

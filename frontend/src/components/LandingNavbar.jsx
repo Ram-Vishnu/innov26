@@ -34,10 +34,10 @@ export default function LandingNavbar() {
           </ul>
 
           <div className="navbar-actions">
-            <Link to="/dashboard" className="navbar-login-btn">
-              Dashboard
+            <Link to="/login" className="navbar-login-btn">
+              Login
             </Link>
-            <Link to="/dashboard" className="btn btn-primary btn-sm">
+            <Link to="/register" className="btn btn-primary btn-sm">
               Get Started
             </Link>
           </div>
@@ -64,10 +64,10 @@ export default function LandingNavbar() {
         <a href="#how-it-works" className="navbar-link" onClick={closeMenu}>
           How It Works
         </a>
-        <Link to="/dashboard" className="navbar-login-btn" onClick={closeMenu}>
-          Dashboard
+        <Link to="/login" className="navbar-login-btn" onClick={closeMenu}>
+          Login
         </Link>
-        <Link to="/dashboard" className="btn btn-primary btn-sm" onClick={closeMenu}>
+        <Link to="/register" className="btn btn-primary btn-sm" onClick={closeMenu}>
           Get Started
         </Link>
       </div>
