@@ -1,11 +1,14 @@
 import {
   AlertTriangle,
   Calendar,
+  CalendarClock,
   Check,
   CheckCircle2,
+  ExternalLink,
   GitBranch,
   Pencil,
   Quote,
+  Trash2,
   User,
   X,
 } from 'lucide-react';
@@ -34,6 +37,10 @@ export default function TaskTable({
   onReject,
   onMarkComplete,
   onEditTask,
+  onDeleteTask,
+  onPushToJira,
+  onScheduleEvent,
+  onCancelEvent,
   isLoading,
 }) {
   const getPriorityClass = (priority) => {
@@ -60,10 +67,10 @@ export default function TaskTable({
     <section className="dashboard-panel" id="tasks-section">
       <div className="panel-header">
         <div>
-          <h2 className="panel-title">Action Item Overview &amp; Approval</h2>
+          <h2 className="panel-title">All Tasks &amp; Integrations</h2>
           <p className="panel-subtitle">
-            Verify transcript evidence, approve tasks to sync with Jira &amp; Google Calendar, or
-            update deadlines
+            Manage extracted and manual tasks, verify evidence, push to Jira, and schedule on
+            Google Calendar
           </p>
         </div>
 
@@ -92,7 +99,7 @@ export default function TaskTable({
           <CheckCircle2 size={28} />
           <p>
             {filterStatus === 'all'
-              ? 'No tasks found yet. Click "Process Meeting" above to extract action items from a transcript.'
+              ? 'No tasks found yet. Create a task or process a meeting transcript.'
               : `No tasks found under "${filterTabs.find((t) => t.id === filterStatus)?.label || filterStatus}".`}
           </p>
         </div>
@@ -141,7 +148,10 @@ export default function TaskTable({
                       </span>
                       <span className={isOverdue ? 'text-coral-strong' : ''}>
                         <Calendar size={13} />
-                        {task.due_date ? formatDisplayDate(task.due_date) : 'No due date'}
+                        Due: {task.due_date ? formatDisplayDate(task.due_date) : 'Not specified'}
+                      </span>
+                      <span>
+                        Created: {formatDisplayDate(task.created_at)}
                       </span>
                     </div>
                   </div>
@@ -157,7 +167,7 @@ export default function TaskTable({
                           onClick={() => onApprove(task.id)}
                         >
                           <Check size={14} />
-                          <span>{isBusy ? 'Syncing...' : 'Approve & Sync'}</span>
+                          <span>{isBusy ? 'Working...' : 'Approve'}</span>
                         </button>
                         <button
                           type="button"
@@ -179,8 +189,57 @@ export default function TaskTable({
                         onClick={() => onMarkComplete(task.id)}
                       >
                         <CheckCircle2 size={14} />
-                        <span>{isBusy ? 'Saving...' : 'Mark Completed'}</span>
+                        <span>{isBusy ? 'Saving...' : 'Complete'}</span>
                       </button>
+                    )}
+
+                    {!task.jira_issue_id && onPushToJira && (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-xs"
+                        disabled={isBusy}
+                        onClick={() => onPushToJira(task.id)}
+                      >
+                        <GitBranch size={13} />
+                        <span>Push Jira</span>
+                      </button>
+                    )}
+
+                    {!task.calendar_event_id && onScheduleEvent ? (
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-xs"
+                        disabled={isBusy}
+                        onClick={() => onScheduleEvent(task, false)}
+                      >
+                        <CalendarClock size={13} />
+                        <span>Schedule</span>
+                      </button>
+                    ) : (
+                      task.calendar_event_id &&
+                      onScheduleEvent && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-xs"
+                            disabled={isBusy}
+                            onClick={() => onScheduleEvent(task, true)}
+                          >
+                            <CalendarClock size={13} />
+                            <span>Reschedule</span>
+                          </button>
+                          {onCancelEvent && (
+                            <button
+                              type="button"
+                              className="btn btn-coral-outline btn-xs"
+                              disabled={isBusy}
+                              onClick={() => onCancelEvent(task.id)}
+                            >
+                              Cancel Event
+                            </button>
+                          )}
+                        </>
+                      )
                     )}
 
                     <button
@@ -192,6 +251,18 @@ export default function TaskTable({
                       <Pencil size={13} />
                       <span>Edit</span>
                     </button>
+
+                    {onDeleteTask && (
+                      <button
+                        type="button"
+                        className="btn btn-coral-outline btn-xs"
+                        disabled={isBusy}
+                        onClick={() => onDeleteTask(task.id)}
+                        aria-label={`Delete task ${task.title}`}
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    )}
                   </div>
                 </div>
 
@@ -199,7 +270,9 @@ export default function TaskTable({
                 <div className="task-review-footer">
                   <div className="task-evidence-box">
                     <Quote size={14} className="evidence-quote-icon" />
-                    <span className="evidence-text">&ldquo;{task.evidence}&rdquo;</span>
+                    <span className="evidence-text">
+                      {task.evidence ? `"${task.evidence}"` : 'No transcript evidence attached'}
+                    </span>
                     {confidencePct && (
                       <span className="confidence-pill">{confidencePct} confidence</span>
                     )}
@@ -208,16 +281,40 @@ export default function TaskTable({
                   <div className="sync-chips-row">
                     <span className={`sync-chip ${getSyncBadgeClass(task.jira_sync_status)}`}>
                       <GitBranch size={12} />
-                      <span>
-                        Jira: {task.jira_issue_id ? task.jira_issue_id : task.jira_sync_status}
-                      </span>
+                      {task.jira_issue_url ? (
+                        <a
+                          href={task.jira_issue_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="sync-external-link"
+                        >
+                          <span>Jira: {task.jira_issue_id}</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      ) : (
+                        <span>
+                          Jira: {task.jira_issue_id ? task.jira_issue_id : task.jira_sync_status}
+                        </span>
+                      )}
                     </span>
                     <span className={`sync-chip ${getSyncBadgeClass(task.calendar_sync_status)}`}>
                       <Calendar size={12} />
-                      <span>
-                        Calendar:{' '}
-                        {task.calendar_event_id ? 'Event Synced' : task.calendar_sync_status}
-                      </span>
+                      {task.calendar_event_link ? (
+                        <a
+                          href={task.calendar_event_link}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="sync-external-link"
+                        >
+                          <span>Calendar: Scheduled</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      ) : (
+                        <span>
+                          Calendar:{' '}
+                          {task.calendar_event_id ? 'Event Synced' : task.calendar_sync_status}
+                        </span>
+                      )}
                     </span>
                   </div>
                 </div>

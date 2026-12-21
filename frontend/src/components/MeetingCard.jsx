@@ -1,4 +1,4 @@
-import { ArrowRight, Calendar, Clock, Sparkles } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, ListChecks, Sparkles } from 'lucide-react';
 import { formatDisplayDate } from '../utils/taskHelpers';
 
 export default function MeetingCard({ meeting, onViewDetails }) {
@@ -33,6 +33,22 @@ export default function MeetingCard({ meeting, onViewDetails }) {
             <h3 className="meeting-card-title">{meeting.meeting_title}</h3>
             <span className={`status-badge ${statusClass}`}>{badgeLabel}</span>
           </div>
+          {meeting.summary && (
+            <p
+              style={{
+                fontSize: '0.84rem',
+                color: 'var(--echo-text-secondary)',
+                margin: '0 0 6px',
+                lineHeight: 1.45,
+                display: '-webkit-box',
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: 'vertical',
+                overflow: 'hidden',
+              }}
+            >
+              {meeting.summary}
+            </p>
+          )}
           <div className="meeting-card-meta">
             <span>
               <Calendar size={14} />
@@ -40,7 +56,11 @@ export default function MeetingCard({ meeting, onViewDetails }) {
             </span>
             <span>
               <Clock size={14} />
-              {meeting.duration || '35 min'}
+              {meeting.duration || 'Not specified'}
+            </span>
+            <span>
+              <ListChecks size={14} />
+              {meeting.tasks.length} {meeting.tasks.length === 1 ? 'task' : 'tasks'}
             </span>
           </div>
         </div>

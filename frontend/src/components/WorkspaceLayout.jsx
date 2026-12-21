@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import DashboardNavbar from './DashboardNavbar';
 import MediaUploadModal from './MediaUploadModal';
-import {
-  EditTaskModal,
-  MeetingDetailModal,
-  ProcessMeetingModal,
-} from './MeetingModal';
+import CalendarScheduleModal from './CalendarScheduleModal';
+import { CreateTaskModal, EditTaskModal, ProcessMeetingModal } from './MeetingModal';
 import { WorkspaceContext } from '../context/WorkspaceContext';
-import { sampleOfflineTasks } from '../data/mockData';
 import { echoApi } from '../services/api';
 import { groupTasksByMeeting } from '../utils/taskHelpers';
 import '../pages/DashboardPage.css';
@@ -34,10 +30,16 @@ function consumePendingDraft() {
 }
 
 export default function WorkspaceLayout() {
+  const navigate = useNavigate();
   const [initialPendingDraft] = useState(() => consumePendingDraft());
   const [health, setHealth] = useState(null);
   const [allTasks, setAllTasks] = useState([]);
+  const [backendMeetings, setBackendMeetings] = useState([]);
   const [overdueTasks, setOverdueTasks] = useState([]);
+  const [developers, setDevelopers] = useState([]);
+  const [jiraStatus, setJiraStatus] = useState(null);
+  const [calendarStatus, setCalendarStatus] = useState(null);
+  const [syncDetailsByTaskId, setSyncDetailsByTaskId] = useState({});
 
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -45,7 +47,6 @@ export default function WorkspaceLayout() {
   const [apiError, setApiError] = useState('');
   const [syncFeedback, setSyncFeedback] = useState(null);
 
-  const [selectedMeeting, setSelectedMeeting] = useState(null);
   const [mediaUploadOpen, setMediaUploadOpen] = useState(false);
   const [processOpen, setProcessOpen] = useState(() => Boolean(initialPendingDraft));
   const [processDraft, setProcessDraft] = useState(
@@ -54,9 +55,20 @@ export default function WorkspaceLayout() {
   const [processSubmitting, setProcessSubmitting] = useState(false);
   const [processError, setProcessError] = useState('');
 
+  const [createTaskOpen, setCreateTaskOpen] = useState(false);
+  const [createDefaultMeetingId, setCreateDefaultMeetingId] = useState('');
+  const [createSubmitting, setCreateSubmitting] = useState(false);
+  const [createError, setCreateError] = useState('');
+
   const [editingTask, setEditingTask] = useState(null);
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState('');
+
+  const [calendarTask, setCalendarTask] = useState(null);
+  const [calendarIsReschedule, setCalendarIsReschedule] = useState(false);
+  const [calendarSubmitting, setCalendarSubmitting] = useState(false);
+  const [calendarError, setCalendarError] = useState('');
+
   const [busyTaskId, setBusyTaskId] = useState(null);
 
   const fetchDashboardData = useCallback(async ({ silent = false } = {}) => {
@@ -68,27 +80,28 @@ export default function WorkspaceLayout() {
     setApiError('');
 
     try {
-      const [healthRes, tasksRes, overdueRes] = await Promise.all([
-        echoApi.getHealth(),
-        echoApi.getTasks(),
-        echoApi.getOverdueTasks(),
-      ]);
+      const [healthRes, tasksRes, overdueRes, meetingsRes, devsRes, jiraRes, calRes] =
+        await Promise.all([
+          echoApi.getHealth(),
+          echoApi.getTasks(),
+          echoApi.getOverdueTasks(),
+          echoApi.getMeetings(),
+          echoApi.getDevelopers(),
+          echoApi.getJiraStatus(),
+          echoApi.getCalendarStatus(),
+        ]);
 
       setHealth(healthRes);
       setAllTasks(Array.isArray(tasksRes) ? tasksRes : []);
       setOverdueTasks(Array.isArray(overdueRes) ? overdueRes : []);
+      setBackendMeetings(Array.isArray(meetingsRes) ? meetingsRes : []);
+      setDevelopers(Array.isArray(devsRes) ? devsRes : []);
+      setJiraStatus(jiraRes);
+      setCalendarStatus(calRes);
       setIsOfflineMode(false);
     } catch (err) {
       if (err.isNetworkError) {
         setIsOfflineMode(true);
-        setAllTasks((prev) => (prev.length > 0 ? prev : sampleOfflineTasks));
-        setOverdueTasks((prev) =>
-          prev.length > 0
-            ? prev
-            : sampleOfflineTasks.filter(
-                (t) => t.due_date && t.due_date < '2026-12-21' && t.status !== 'completed',
-              ),
-        );
       } else {
         setApiError(err.message || 'Failed to load workspace data from backend.');
       }
@@ -103,26 +116,32 @@ export default function WorkspaceLayout() {
 
     async function loadInitialData() {
       try {
-        const [healthRes, tasksRes, overdueRes] = await Promise.all([
-          echoApi.getHealth(),
-          echoApi.getTasks(),
-          echoApi.getOverdueTasks(),
-        ]);
+        const [healthRes, tasksRes, overdueRes, meetingsRes, devsRes, jiraRes, calRes] =
+          await Promise.all([
+            echoApi.getHealth(),
+            echoApi.getTasks(),
+            echoApi.getOverdueTasks(),
+            echoApi.getMeetings(),
+            echoApi.getDevelopers(),
+            echoApi.getJiraStatus(),
+            echoApi.getCalendarStatus(),
+          ]);
 
         if (!active) return;
         setHealth(healthRes);
         setAllTasks(Array.isArray(tasksRes) ? tasksRes : []);
         setOverdueTasks(Array.isArray(overdueRes) ? overdueRes : []);
+        setBackendMeetings(Array.isArray(meetingsRes) ? meetingsRes : []);
+        setDevelopers(Array.isArray(devsRes) ? devsRes : []);
+        setJiraStatus(jiraRes);
+        setCalendarStatus(calRes);
         setIsOfflineMode(false);
       } catch (err) {
         if (!active) return;
         if (err.isNetworkError) {
           setIsOfflineMode(true);
-          setAllTasks(sampleOfflineTasks);
-          setOverdueTasks(
-            sampleOfflineTasks.filter(
-              (t) => t.due_date && t.due_date < '2026-12-21' && t.status !== 'completed',
-            ),
+          setApiError(
+            `Unable to connect to ECHO backend at ${echoApi.baseUrl}. Start FastAPI to use live data.`,
           );
         } else {
           setApiError(err.message || 'Failed to load workspace data from backend.');
@@ -141,7 +160,24 @@ export default function WorkspaceLayout() {
   }, []);
 
   const overdueIds = useMemo(() => new Set(overdueTasks.map((t) => t.id)), [overdueTasks]);
-  const meetings = useMemo(() => groupTasksByMeeting(allTasks), [allTasks]);
+
+  const meetings = useMemo(() => {
+    if (backendMeetings.length > 0) {
+      return backendMeetings
+        .filter((m) => m.title !== 'Manual Tasks')
+        .map((m) => ({
+          meeting_id: m.id,
+          meeting_title: m.title,
+          duration: m.duration || null,
+          summary: m.summary || null,
+          key_discussions: m.key_discussions || [],
+          decisions: m.decisions || [],
+          created_at: m.created_at,
+          tasks: allTasks.filter((t) => String(t.meeting_id) === String(m.id)),
+        }));
+    }
+    return groupTasksByMeeting(allTasks).filter((m) => m.meeting_title !== 'Manual Tasks');
+  }, [backendMeetings, allTasks]);
 
   const handleProcessMeeting = async (payload) => {
     setProcessSubmitting(true);
@@ -149,12 +185,18 @@ export default function WorkspaceLayout() {
     try {
       const created = await echoApi.processMeeting(payload);
       await fetchDashboardData({ silent: true });
+
+      const newMeetingId = created?.[0]?.meeting_id;
       setSyncFeedback({
         tone: 'success',
-        message: `Processed "${payload.meeting_title}" — extracted ${created.length} ${
+        message: `Analyzed "${payload.meeting_title}" — extracted ${created.length} ${
           created.length === 1 ? 'task' : 'tasks'
-        } for review.`,
+        }.`,
       });
+
+      if (newMeetingId !== undefined && newMeetingId !== null) {
+        navigate(`/meetings/${newMeetingId}`);
+      }
       return true;
     } catch (err) {
       setProcessError(err.message || 'Failed to process meeting transcript.');
@@ -164,67 +206,83 @@ export default function WorkspaceLayout() {
     }
   };
 
-  /**
-   * Generates a recorded-meeting entry in frontend state once the user clicks Generate
-   * in the MediaUploadModal (MP4/MOV/MP3/WAV upload is mocked as backend accepts text transcripts).
-   */
-  const handleGenerateFromMedia = async ({ fileName, title }) => {
-    await new Promise((resolve) => setTimeout(resolve, 650));
-
-    const nowIso = new Date().toISOString();
-    const meetingId = Date.now();
-    const meetingTitle = title || fileName;
-
-    const generatedTasks = [
-      {
-        id: `rec_${meetingId.toString(36)}_1`,
-        meeting_id: meetingId,
-        meeting_title: meetingTitle,
-        duration: '38 min',
-        title: `Review action summary for ${meetingTitle}`,
-        description: `Generated from uploaded recording (${fileName}). Verify owners and deadlines before syncing.`,
-        assignee: 'Arun',
-        developer_id: 1,
-        priority: 'high',
-        due_date: '2026-12-24',
-        evidence: `Extracted from ${fileName} — team agreed to review deliverables by Thursday.`,
-        confidence: 0.93,
-        status: 'pending_approval',
-        jira_issue_id: null,
-        jira_sync_status: 'pending',
-        calendar_event_id: null,
-        calendar_sync_status: 'pending',
-        created_at: nowIso,
-        updated_at: nowIso,
-      },
-      {
-        id: `rec_${meetingId.toString(36)}_2`,
-        meeting_id: meetingId,
-        meeting_title: meetingTitle,
-        duration: '38 min',
-        title: `Share follow-up notes & calendar milestones`,
-        description: 'Confirm stakeholder sign-off and sync calendar reminders.',
-        assignee: 'Bala',
-        developer_id: 2,
-        priority: 'medium',
-        due_date: '2026-12-26',
-        evidence: `Extracted from ${fileName} — schedule follow-up milestone check-in.`,
-        confidence: 0.89,
-        status: 'pending_approval',
-        jira_issue_id: null,
-        jira_sync_status: 'pending',
-        calendar_event_id: null,
-        calendar_sync_status: 'pending',
-        created_at: nowIso,
-        updated_at: nowIso,
-      },
-    ];
-
-    setAllTasks((prev) => [...generatedTasks, ...prev]);
+  const handleGenerateFromMedia = async ({ file, fileName, title, onProgress }) => {
+    setApiError('');
     setSyncFeedback({
-      tone: 'success',
-      message: `Generated summary and ${generatedTasks.length} action items from "${fileName}".`,
+      tone: 'info',
+      message: `Uploading "${fileName}" to ECHO backend...`,
     });
+    try {
+      const result = await echoApi.uploadMeetingMedia({
+        file,
+        meeting_title: title || fileName,
+        onProgress: (pct) => {
+          if (typeof onProgress === 'function') onProgress(pct);
+          if (pct >= 100) {
+            setSyncFeedback({
+              tone: 'info',
+              message: `Upload complete — Gemini is transcribing & analyzing "${fileName}"...`,
+            });
+          } else {
+            setSyncFeedback({
+              tone: 'info',
+              message: `Uploading "${fileName}" (${pct}%)...`,
+            });
+          }
+        },
+      });
+      await fetchDashboardData({ silent: true });
+      setSyncFeedback({
+        tone: 'success',
+        message: `Transcribed "${result.title}" — extracted ${result.tasks?.length || 0} ${
+          result.tasks?.length === 1 ? 'task' : 'tasks'
+        }.`,
+      });
+      if (result.meeting_id) {
+        navigate(`/meetings/${result.meeting_id}`);
+      }
+    } catch (err) {
+      setSyncFeedback(null);
+      setApiError(err.message || `Failed to transcribe "${fileName}".`);
+    }
+  };
+
+  const handleCreateTask = async (payload) => {
+    setCreateSubmitting(true);
+    setCreateError('');
+    try {
+      const created = await echoApi.createTask(payload);
+      setAllTasks((prev) => [created, ...prev]);
+      await fetchDashboardData({ silent: true });
+      setSyncFeedback({
+        tone: 'success',
+        message: `Created task "${created.title}".`,
+      });
+      return true;
+    } catch (err) {
+      setCreateError(err.message || 'Failed to create task.');
+      return false;
+    } finally {
+      setCreateSubmitting(false);
+    }
+  };
+
+  const handleDeleteTask = async (taskId) => {
+    setBusyTaskId(taskId);
+    setApiError('');
+    try {
+      await echoApi.deleteTask(taskId);
+      setAllTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setOverdueTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setSyncFeedback({
+        tone: 'info',
+        message: 'Task deleted.',
+      });
+    } catch (err) {
+      setApiError(err.message || 'Failed to delete task.');
+    } finally {
+      setBusyTaskId(null);
+    }
   };
 
   const handleApproveTask = async (taskId) => {
@@ -234,18 +292,24 @@ export default function WorkspaceLayout() {
       const res = await echoApi.approveTask(taskId);
       const updatedTask = res.task;
       const sync = res.sync_status || {};
+
+      setAllTasks((prev) => prev.map((t) => (t.id === taskId ? updatedTask : t)));
+      setSyncDetailsByTaskId((prev) => ({
+        ...prev,
+        [taskId]: sync,
+      }));
+
       const jiraMsg =
         sync.jira?.status === 'synced'
-          ? `Jira synced (${sync.jira.id})`
+          ? `Jira created (${sync.jira.id})`
           : `Jira ${sync.jira?.status || 'pending'}${sync.jira?.error ? `: ${sync.jira.error}` : ''}`;
       const calMsg =
         sync.calendar?.status === 'synced'
-          ? 'Calendar synced'
+          ? 'Calendar event created'
           : `Calendar ${sync.calendar?.status || 'pending'}${
               sync.calendar?.error ? `: ${sync.calendar.error}` : ''
             }`;
 
-      setAllTasks((prev) => prev.map((t) => (t.id === taskId ? updatedTask : t)));
       setSyncFeedback({
         tone:
           sync.jira?.status === 'failed' || sync.calendar?.status === 'failed'
@@ -268,7 +332,7 @@ export default function WorkspaceLayout() {
       setAllTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
       setSyncFeedback({
         tone: 'info',
-        message: `Task "${updated.title}" marked as rejected.`,
+        message: `Task "${updated.title}" rejected.`,
       });
     } catch (err) {
       setApiError(err.message || 'Failed to reject task.');
@@ -299,11 +363,11 @@ export default function WorkspaceLayout() {
     setEditSubmitting(true);
     setEditError('');
     try {
-      await echoApi.updateTask(taskId, payload);
-      await fetchDashboardData({ silent: true });
+      const updated = await echoApi.updateTask(taskId, payload);
+      setAllTasks((prev) => prev.map((t) => (t.id === taskId ? updated : t)));
       setSyncFeedback({
         tone: 'success',
-        message: 'Task details updated successfully.',
+        message: 'Task details updated.',
       });
       return true;
     } catch (err) {
@@ -314,20 +378,96 @@ export default function WorkspaceLayout() {
     }
   };
 
-  const openProcessModal = () => {
+  const handlePushToJira = async (taskId) => {
+    setBusyTaskId(taskId);
+    setApiError('');
+    try {
+      const res = await echoApi.pushTaskToJira(taskId);
+      setAllTasks((prev) => prev.map((t) => (t.id === taskId ? res.task : t)));
+      const msg = res.jira?.duplicate_prevented
+        ? `Task already synced to Jira (${res.jira.key}). Duplicate prevented.`
+        : `Pushed task to Jira issue ${res.jira?.key}.`;
+      setSyncFeedback({ tone: 'success', message: msg });
+    } catch (err) {
+      setApiError(err.message || 'Failed to push task to Jira.');
+    } finally {
+      setBusyTaskId(null);
+    }
+  };
+
+  const handleCalendarSubmit = async (taskId, payload) => {
+    setCalendarSubmitting(true);
+    setCalendarError('');
+    try {
+      const res = calendarIsReschedule
+        ? await echoApi.rescheduleTaskEvent(taskId, payload)
+        : await echoApi.scheduleTaskEvent(taskId, payload);
+      setAllTasks((prev) => prev.map((t) => (t.id === taskId ? res.task : t)));
+      setSyncFeedback({
+        tone: 'success',
+        message: calendarIsReschedule
+          ? 'Google Calendar event rescheduled.'
+          : res.event?.duplicate_prevented
+            ? 'Task already has a Google Calendar event. Duplicate prevented.'
+            : 'Task scheduled on Google Calendar.',
+      });
+      return true;
+    } catch (err) {
+      setCalendarError(err.message || 'Google Calendar operation failed.');
+      return false;
+    } finally {
+      setCalendarSubmitting(false);
+    }
+  };
+
+  const handleCancelCalendarEvent = async (taskId) => {
+    setBusyTaskId(taskId);
+    setApiError('');
+    try {
+      const res = await echoApi.cancelTaskEvent(taskId);
+      setAllTasks((prev) => prev.map((t) => (t.id === taskId ? res.task : t)));
+      setSyncFeedback({ tone: 'info', message: 'Google Calendar event cancelled.' });
+    } catch (err) {
+      setApiError(err.message || 'Failed to cancel Google Calendar event.');
+    } finally {
+      setBusyTaskId(null);
+    }
+  };
+
+  const openProcessModal = useCallback(() => {
     setProcessError('');
     setProcessDraft({ key: `manual-${Date.now()}`, title: '', transcript: '' });
     setProcessOpen(true);
-  };
+  }, []);
 
-  const openMediaUploadModal = () => {
+  const openCreateTaskModal = useCallback((defaultMeeting = '') => {
+    setCreateError('');
+    setCreateDefaultMeetingId(defaultMeeting ? String(defaultMeeting) : '');
+    setCreateTaskOpen(true);
+  }, []);
+
+  const openMediaUploadModal = useCallback(() => {
     setMediaUploadOpen(true);
-  };
+  }, []);
 
-  const openEditModal = (task) => {
+  const openMeetingDetails = useCallback(
+    (meeting) => {
+      if (!meeting) return;
+      navigate(`/meetings/${meeting.meeting_id}`);
+    },
+    [navigate],
+  );
+
+  const openEditModal = useCallback((task) => {
     setEditError('');
     setEditingTask(task);
-  };
+  }, []);
+
+  const openScheduleModal = useCallback((task, isReschedule = false) => {
+    setCalendarError('');
+    setCalendarIsReschedule(isReschedule);
+    setCalendarTask(task);
+  }, []);
 
   const contextValue = useMemo(
     () => ({
@@ -336,18 +476,28 @@ export default function WorkspaceLayout() {
       overdueTasks,
       overdueIds,
       meetings,
+      developers,
+      jiraStatus,
+      calendarStatus,
       isLoading,
       isRefreshing,
       isOfflineMode,
       busyTaskId,
+      syncDetailsByTaskId,
       refreshData: () => fetchDashboardData({ silent: true }),
       openProcessModal,
+      openCreateTaskModal,
       openMediaUploadModal,
-      openMeetingDetails: setSelectedMeeting,
+      openMeetingDetails,
       openEditModal,
+      openScheduleModal,
+      createTask: handleCreateTask,
+      deleteTask: handleDeleteTask,
       approveTask: handleApproveTask,
       rejectTask: handleRejectTask,
       markComplete: handleMarkComplete,
+      pushToJira: handlePushToJira,
+      cancelCalendarEvent: handleCancelCalendarEvent,
     }),
     [
       health,
@@ -355,11 +505,21 @@ export default function WorkspaceLayout() {
       overdueTasks,
       overdueIds,
       meetings,
+      developers,
+      jiraStatus,
+      calendarStatus,
       isLoading,
       isRefreshing,
       isOfflineMode,
       busyTaskId,
+      syncDetailsByTaskId,
       fetchDashboardData,
+      openProcessModal,
+      openCreateTaskModal,
+      openMediaUploadModal,
+      openMeetingDetails,
+      openEditModal,
+      openScheduleModal,
     ],
   );
 
@@ -418,16 +578,6 @@ export default function WorkspaceLayout() {
           <Outlet />
         </main>
 
-        <MeetingDetailModal
-          meeting={selectedMeeting}
-          tasks={allTasks}
-          busyTaskId={busyTaskId}
-          onApprove={handleApproveTask}
-          onReject={handleRejectTask}
-          onEditTask={openEditModal}
-          onClose={() => setSelectedMeeting(null)}
-        />
-
         <MediaUploadModal
           isOpen={mediaUploadOpen}
           onClose={() => setMediaUploadOpen(false)}
@@ -445,13 +595,36 @@ export default function WorkspaceLayout() {
           onSubmit={handleProcessMeeting}
         />
 
+        <CreateTaskModal
+          key={`create-${createDefaultMeetingId}-${createTaskOpen}`}
+          isOpen={createTaskOpen}
+          meetings={meetings}
+          developers={developers}
+          defaultMeetingId={createDefaultMeetingId}
+          isSubmitting={createSubmitting}
+          error={createError}
+          onClose={() => setCreateTaskOpen(false)}
+          onCreate={handleCreateTask}
+        />
+
         <EditTaskModal
           key={editingTask?.id || 'edit-none'}
           task={editingTask}
+          developers={developers}
           isSubmitting={editSubmitting}
           error={editError}
           onClose={() => setEditingTask(null)}
           onSave={handleSaveTaskEdits}
+        />
+
+        <CalendarScheduleModal
+          key={calendarTask ? `${calendarTask.id}-${calendarIsReschedule}` : 'cal-none'}
+          task={calendarTask}
+          isReschedule={calendarIsReschedule}
+          isSubmitting={calendarSubmitting}
+          error={calendarError}
+          onClose={() => setCalendarTask(null)}
+          onSubmit={handleCalendarSubmit}
         />
       </div>
     </WorkspaceContext.Provider>

@@ -44,6 +44,7 @@ export default function MediaUploadModal({ isOpen, onClose, onGenerate }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
+  const [uploadPct, setUploadPct] = useState(0);
 
   if (!isOpen) return null;
 
@@ -105,15 +106,18 @@ export default function MediaUploadModal({ isOpen, onClose, onGenerate }) {
   const handleGenerateClick = async () => {
     if (!selectedFile || isGenerating) return;
     setIsGenerating(true);
+    setUploadPct(0);
     try {
       await onGenerate({
         file: selectedFile,
         fileName: selectedFile.name,
         fileSize: formatFileSize(selectedFile.size),
         title: selectedFile.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '),
+        onProgress: (pct) => setUploadPct(pct),
       });
       setSelectedFile(null);
       setErrorMsg('');
+      setUploadPct(0);
       onClose();
     } finally {
       setIsGenerating(false);
@@ -257,7 +261,13 @@ export default function MediaUploadModal({ isOpen, onClose, onGenerate }) {
             onClick={handleGenerateClick}
           >
             <Sparkles size={15} />
-            <span>{isGenerating ? 'Generating...' : 'Generate'}</span>
+            <span>
+              {!isGenerating
+                ? 'Generate'
+                : uploadPct < 100
+                  ? `Uploading ${uploadPct}%...`
+                  : 'Analyzing with AI...'}
+            </span>
           </button>
         </div>
       </div>

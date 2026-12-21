@@ -1,25 +1,25 @@
 /**
  * Group backend TaskResponse items into Meeting summaries by meeting_id.
  */
-const DEFAULT_DURATIONS = ['45 min', '30 min', '50 min', '35 min'];
-
 export function groupTasksByMeeting(tasks) {
   const map = new Map();
 
   for (const task of tasks) {
     const key = task.meeting_id;
     if (!map.has(key)) {
-      const idx = Math.abs(Number(key) || 0) % DEFAULT_DURATIONS.length;
       map.set(key, {
         meeting_id: task.meeting_id,
         meeting_title: task.meeting_title,
         created_at: task.created_at,
-        duration: task.duration || DEFAULT_DURATIONS[idx],
+        duration: task.duration || null,
         tasks: [],
       });
     }
     const group = map.get(key);
     group.tasks.push(task);
+    if (!group.duration && task.duration) {
+      group.duration = task.duration;
+    }
     if (task.created_at && new Date(task.created_at) > new Date(group.created_at)) {
       group.created_at = task.created_at;
     }
@@ -31,15 +31,31 @@ export function groupTasksByMeeting(tasks) {
 }
 
 /**
- * Format ISO date or datetime string cleanly for display.
+ * Format ISO date or datetime string cleanly for compact cards (e.g., Dec 24, 2026).
  */
 export function formatDisplayDate(value) {
-  if (!value) return 'No due date';
+  if (!value) return 'Not specified';
   const dateObj = new Date(value);
   if (Number.isNaN(dateObj.getTime())) return String(value);
 
   return dateObj.toLocaleDateString('en-US', {
     month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+/**
+ * Format ISO date string in full month format (e.g., December 24, 2026).
+ */
+export function formatLongDate(value) {
+  if (!value) return 'Not specified';
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(String(value)) ? `${value}T00:00:00` : value;
+  const dateObj = new Date(normalized);
+  if (Number.isNaN(dateObj.getTime())) return String(value);
+
+  return dateObj.toLocaleDateString('en-US', {
+    month: 'long',
     day: 'numeric',
     year: 'numeric',
   });
@@ -54,7 +70,7 @@ export function formatStatusLabel(status) {
 }
 
 export function formatPriorityLabel(priority) {
-  if (!priority) return 'Medium';
+  if (!priority) return 'Not specified';
   return priority.charAt(0).toUpperCase() + priority.slice(1).toLowerCase();
 }
 

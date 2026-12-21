@@ -1,20 +1,24 @@
 # Gemini AI
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-3.8-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 
-# PostgreSQL
+# Database (defaults to SQLite echo.db if unset)
 DATABASE_URL=postgresql+psycopg://postgres:1234@localhost:5432/echo_db
 
-# Frontend
+# App & CORS
 FRONTEND_URL=http://localhost:5173
-
-# Jira
-JIRA_BASE_URL=https://your-domain.atlassian.net
-JIRA_EMAIL=your-email
-JIRA_API_TOKEN=your-jira-token
-JIRA_PROJECT_KEY=YOUR_PROJECT_KEY
-
-# Google Calendar
-GOOGLE_SERVICE_ACCOUNT_FILE=service-account.json
-GOOGLE_CALENDAR_ID=your_calendar_id
+BACKEND_URL=http://localhost:8000
 APP_TIMEZONE=Asia/Kolkata
+
+# OAuth Token Encryption (Generate with: python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())")
+TOKEN_ENCRYPTION_KEY=
+
+# Jira OAuth 2.0 (3LO) - From https://developer.atlassian.com/console/myapps/
+JIRA_CLIENT_ID=
+JIRA_CLIENT_SECRET=
+JIRA_REDIRECT_URI=http://localhost:8000/integrations/jira/callback
+
+# Google Calendar OAuth 2.0 - From https://console.cloud.google.com/apis/credentials
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=http://localhost:8000/integrations/calendar/callback

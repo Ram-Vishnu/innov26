@@ -160,7 +160,7 @@ export default function DashboardPage() {
                           </span>
                           <span>
                             <Clock size={14} />
-                            {meeting.duration || '35 min'}
+                            {meeting.duration || 'Not specified'}
                           </span>
                         </div>
                       </div>

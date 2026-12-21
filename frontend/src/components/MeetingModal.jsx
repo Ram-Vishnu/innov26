@@ -1,148 +1,7 @@
 import { useState } from 'react';
-import {
-  Calendar,
-  Check,
-  FolderOpen,
-  GitBranch,
-  ListChecks,
-  Quote,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { FolderOpen, Plus, Sparkles, X } from 'lucide-react';
 import FileDropModal from './FileDropModal';
 import { sampleMeetingTranscript } from '../data/mockData';
-import {
-  formatDisplayDate,
-  formatPriorityLabel,
-  formatStatusLabel,
-} from '../utils/taskHelpers';
-
-export function MeetingDetailModal({
-  meeting,
-  tasks,
-  busyTaskId,
-  onApprove,
-  onReject,
-  onEditTask,
-  onClose,
-}) {
-  if (!meeting) return null;
-
-  const relatedTasks = tasks.filter((t) => t.meeting_id === meeting.meeting_id);
-
-  return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mtg-modal-title">
-      <div className="modal-card modal-card--wide">
-        <div className="modal-header">
-          <div>
-            <span className="modal-eyebrow">Meeting #{meeting.meeting_id}</span>
-            <h3 id="mtg-modal-title" className="modal-title">
-              {meeting.meeting_title}
-            </h3>
-          </div>
-          <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close modal">
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="modal-meta-row">
-          <span>
-            <Calendar size={14} /> Processed {formatDisplayDate(meeting.created_at)}
-          </span>
-          <span>
-            <ListChecks size={14} /> {relatedTasks.length} Extracted{' '}
-            {relatedTasks.length === 1 ? 'Task' : 'Tasks'}
-          </span>
-        </div>
-
-        <div className="modal-section">
-          <h4 className="modal-section-heading">
-            <Sparkles size={15} /> Extracted Tasks &amp; Transcript Evidence
-          </h4>
-
-          {relatedTasks.length === 0 ? (
-            <p className="modal-empty">No tasks associated with this meeting.</p>
-          ) : (
-            <div className="modal-tasks-list">
-              {relatedTasks.map((task) => {
-                const isBusy = busyTaskId === task.id;
-                return (
-                  <div key={task.id} className="modal-task-detail-card">
-                    <div className="modal-task-detail-top">
-                      <div>
-                        <div className="modal-task-name">{task.title}</div>
-                        <div className="modal-task-sub">
-                          {task.assignee || 'Unassigned'} · Priority:{' '}
-                          {formatPriorityLabel(task.priority)} · Due:{' '}
-                          {task.due_date ? formatDisplayDate(task.due_date) : 'Unset'}
-                        </div>
-                      </div>
-                      <span className="status-badge status-badge--teal">
-                        {formatStatusLabel(task.status)}
-                      </span>
-                    </div>
-
-                    <div className="modal-evidence-line">
-                      <Quote size={13} />
-                      <span>&ldquo;{task.evidence}&rdquo;</span>
-                    </div>
-
-                    <div className="modal-task-detail-footer">
-                      <div className="sync-chips-row">
-                        <span className="sync-chip sync-chip--pending">
-                          <GitBranch size={11} />
-                          Jira: {task.jira_issue_id || task.jira_sync_status}
-                        </span>
-                        <span className="sync-chip sync-chip--pending">
-                          <Calendar size={11} />
-                          Calendar: {task.calendar_event_id ? 'Synced' : task.calendar_sync_status}
-                        </span>
-                      </div>
-
-                      <div className="modal-inline-actions">
-                        {task.status === 'pending_approval' && (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-xs"
-                              disabled={isBusy}
-                              onClick={() => onApprove(task.id)}
-                            >
-                              <Check size={13} />
-                              <span>{isBusy ? 'Syncing...' : 'Approve'}</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-coral-outline btn-xs"
-                              disabled={isBusy}
-                              onClick={() => onReject(task.id)}
-                            >
-                              Reject
-                            </button>
-                          </>
-                        )}
-                        <button
-                          type="button"
-                          className="btn btn-secondary btn-xs"
-                          onClick={() => {
-                            onClose();
-                            onEditTask(task);
-                          }}
-                        >
-                          Edit
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function ProcessMeetingModal({
   isOpen,
@@ -154,6 +13,7 @@ export function ProcessMeetingModal({
   onSubmit,
 }) {
   const [meetingTitle, setMeetingTitle] = useState(initialTitle);
+  const [duration, setDuration] = useState('');
   const [transcript, setTranscript] = useState(initialTranscript);
   const [dropPickerOpen, setDropPickerOpen] = useState(false);
 
@@ -170,6 +30,9 @@ export function ProcessMeetingModal({
     if (!meetingTitle.trim()) {
       setMeetingTitle('Sprint Release & Backend Integration Sync');
     }
+    if (!duration.trim()) {
+      setDuration('35 min');
+    }
     setTranscript(sampleMeetingTranscript);
   };
 
@@ -179,9 +42,11 @@ export function ProcessMeetingModal({
     const ok = await onSubmit({
       meeting_title: meetingTitle.trim(),
       transcript: transcript.trim(),
+      duration: duration.trim() || null,
     });
     if (ok) {
       setMeetingTitle('');
+      setDuration('');
       setTranscript('');
       onClose();
     }
@@ -189,7 +54,12 @@ export function ProcessMeetingModal({
 
   return (
     <>
-      <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="process-modal-title">
+      <div
+        className="modal-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="process-modal-title"
+      >
         <div className="modal-card">
           <div className="modal-header">
             <div>
@@ -210,17 +80,30 @@ export function ProcessMeetingModal({
           </div>
 
           <form className="upload-form" onSubmit={handleSubmit}>
-            <label className="form-field">
-              <span>Meeting Title</span>
-              <input
-                type="text"
-                required
-                placeholder="e.g., Q1 Engineering Sprint Planning"
-                value={meetingTitle}
-                onChange={(e) => setMeetingTitle(e.target.value)}
-                disabled={isSubmitting}
-              />
-            </label>
+            <div className="form-two-col">
+              <label className="form-field">
+                <span>Meeting Title</span>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g., Q1 Sprint Planning"
+                  value={meetingTitle}
+                  onChange={(e) => setMeetingTitle(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </label>
+
+              <label className="form-field">
+                <span>Duration (Optional)</span>
+                <input
+                  type="text"
+                  placeholder="e.g., 45 min"
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </label>
+            </div>
 
             <div className="form-field">
               <div className="form-label-row">
@@ -248,7 +131,7 @@ export function ProcessMeetingModal({
               <textarea
                 rows={6}
                 required
-                placeholder="Paste the meeting transcript here or click Choose File to drag and drop..."
+                placeholder="Paste transcript with optional timestamps (e.g. [00:01:10] Arun: ...) or speaker labels..."
                 value={transcript}
                 onChange={(e) => setTranscript(e.target.value)}
                 disabled={isSubmitting}
@@ -268,7 +151,7 @@ export function ProcessMeetingModal({
               </button>
               <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
                 <Sparkles size={15} />
-                <span>{isSubmitting ? 'Extracting Tasks...' : 'Extract Tasks with AI'}</span>
+                <span>{isSubmitting ? 'Analyzing...' : 'Analyze Meeting with AI'}</span>
               </button>
             </div>
           </form>
@@ -284,7 +167,193 @@ export function ProcessMeetingModal({
   );
 }
 
-export function EditTaskModal({ task, isSubmitting, error, onClose, onSave }) {
+export function CreateTaskModal({
+  isOpen,
+  meetings = [],
+  developers = [],
+  defaultMeetingId = '',
+  isSubmitting,
+  error,
+  onClose,
+  onCreate,
+}) {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [assignee, setAssignee] = useState('');
+  const [priority, setPriority] = useState('medium');
+  const [dueDate, setDueDate] = useState('');
+  const [meetingId, setMeetingId] = useState(defaultMeetingId ? String(defaultMeetingId) : '');
+  const [evidence, setEvidence] = useState('');
+
+  if (!isOpen) return null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    const ok = await onCreate({
+      title: title.trim(),
+      description: description.trim(),
+      assignee: assignee.trim() || null,
+      priority,
+      due_date: dueDate || null,
+      meeting_id: meetingId ? Number(meetingId) : null,
+      evidence: evidence.trim(),
+    });
+    if (ok) {
+      setTitle('');
+      setDescription('');
+      setAssignee('');
+      setPriority('medium');
+      setDueDate('');
+      setEvidence('');
+      onClose();
+    }
+  };
+
+  return (
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-task-title"
+    >
+      <div className="modal-card">
+        <div className="modal-header">
+          <div>
+            <span className="modal-eyebrow">New Task</span>
+            <h3 id="create-task-title" className="modal-title">
+              Create Action Item
+            </h3>
+          </div>
+          <button
+            type="button"
+            className="modal-close-btn"
+            onClick={onClose}
+            disabled={isSubmitting}
+            aria-label="Close modal"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <form className="upload-form" onSubmit={handleSubmit}>
+          <label className="form-field">
+            <span>Task Title</span>
+            <input
+              type="text"
+              required
+              placeholder="e.g., Prepare release deployment checklist"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              disabled={isSubmitting}
+            />
+          </label>
+
+          <label className="form-field">
+            <span>Description</span>
+            <textarea
+              rows={3}
+              placeholder="Add task context or acceptance criteria..."
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              disabled={isSubmitting}
+            />
+          </label>
+
+          <div className="form-two-col">
+            <label className="form-field">
+              <span>Assigned Person</span>
+              <input
+                type="text"
+                list="echo-developers-list"
+                placeholder="e.g., Arun or Bala"
+                value={assignee}
+                onChange={(e) => setAssignee(e.target.value)}
+                disabled={isSubmitting}
+              />
+              <datalist id="echo-developers-list">
+                {developers.map((dev) => (
+                  <option key={dev.id} value={dev.name} />
+                ))}
+              </datalist>
+            </label>
+
+            <label className="form-field">
+              <span>Related Meeting (Optional)</span>
+              <select
+                value={meetingId}
+                onChange={(e) => setMeetingId(e.target.value)}
+                disabled={isSubmitting}
+              >
+                <option value="">Manual Task (No meeting)</option>
+                {meetings.map((m) => (
+                  <option key={m.meeting_id} value={m.meeting_id}>
+                    {m.meeting_title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="form-two-col">
+            <label className="form-field">
+              <span>Priority</span>
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                disabled={isSubmitting}
+              >
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </label>
+
+            <label className="form-field">
+              <span>Due Date</span>
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                disabled={isSubmitting}
+              />
+            </label>
+          </div>
+
+          <label className="form-field">
+            <span>Evidence Quote (Optional)</span>
+            <input
+              type="text"
+              placeholder="Supporting sentence from meeting transcript..."
+              value={evidence}
+              onChange={(e) => setEvidence(e.target.value)}
+              disabled={isSubmitting}
+            />
+          </label>
+
+          {error && <div className="modal-error-banner">{error}</div>}
+
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={isSubmitting}>
+              <Plus size={15} />
+              <span>{isSubmitting ? 'Creating...' : 'Create Task'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export function EditTaskModal({ task, developers = [], isSubmitting, error, onClose, onSave }) {
   const [title, setTitle] = useState(task?.title || '');
   const [description, setDescription] = useState(task?.description || '');
   const [assignee, setAssignee] = useState(task?.assignee || '');
@@ -310,13 +379,18 @@ export function EditTaskModal({ task, isSubmitting, error, onClose, onSave }) {
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-task-title">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edit-task-title"
+    >
       <div className="modal-card">
         <div className="modal-header">
           <div>
-            <span className="modal-eyebrow">PATCH /tasks/{task.id}</span>
+            <span className="modal-eyebrow">Edit Task</span>
             <h3 id="edit-task-title" className="modal-title">
-              Edit Task Details
+              Update Task Details
             </h3>
           </div>
           <button
@@ -345,7 +419,7 @@ export function EditTaskModal({ task, isSubmitting, error, onClose, onSave }) {
           <label className="form-field">
             <span>Description</span>
             <textarea
-              rows={3}
+              rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               disabled={isSubmitting}
@@ -354,18 +428,24 @@ export function EditTaskModal({ task, isSubmitting, error, onClose, onSave }) {
 
           <div className="form-two-col">
             <label className="form-field">
-              <span>Assignee</span>
+              <span>Assigned Person</span>
               <input
                 type="text"
+                list="echo-edit-devs-list"
                 placeholder="e.g., Arun or Bala"
                 value={assignee}
                 onChange={(e) => setAssignee(e.target.value)}
                 disabled={isSubmitting}
               />
+              <datalist id="echo-edit-devs-list">
+                {developers.map((dev) => (
+                  <option key={dev.id} value={dev.name} />
+                ))}
+              </datalist>
             </label>
 
             <label className="form-field">
-              <span>Due Date</span>
+              <span>Deadline</span>
               <input
                 type="date"
                 value={dueDate}
@@ -383,9 +463,9 @@ export function EditTaskModal({ task, isSubmitting, error, onClose, onSave }) {
                 onChange={(e) => setPriority(e.target.value)}
                 disabled={isSubmitting}
               >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
                 <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
               </select>
             </label>
 

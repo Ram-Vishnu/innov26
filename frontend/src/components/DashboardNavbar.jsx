@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  PlugZap,
   RefreshCw,
   User,
   Video,
@@ -20,6 +21,7 @@ const navItems = [
   { to: '/meetings', label: 'Meetings', icon: Video },
   { to: '/tasks', label: 'Tasks', icon: CheckSquare },
   { to: '/insights', label: 'Insights', icon: BarChart3 },
+  { to: '/integrations', label: 'Integrations', icon: PlugZap },
 ];
 
 function getStoredUser() {
