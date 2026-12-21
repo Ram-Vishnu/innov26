@@ -1,0 +1,240 @@
+/* Shared Brand & Top Navbar Styles */
+.echo-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.echo-brand-text {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--echo-deep-teal);
+}
+
+.top-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--echo-border);
+}
+
+.top-navbar--dashboard {
+  background-color: var(--echo-card);
+}
+
+.top-navbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  gap: 24px;
+}
+
+.navbar-right-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-link {
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--echo-text-secondary);
+  padding: 8px 12px;
+  border-radius: var(--echo-radius-pill);
+  transition: color 0.16s ease, background-color 0.16s ease;
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.navbar-link:hover {
+  color: var(--echo-deep-teal);
+  background-color: var(--echo-bg);
+}
+
+.navbar-link.is-active {
+  color: var(--echo-deep-teal);
+  background-color: var(--echo-teal-soft);
+  font-weight: 600;
+}
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.navbar-login-btn {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--echo-deep-teal);
+  padding: 9px 18px;
+  border-radius: var(--echo-radius-pill);
+  border: 1.5px solid var(--echo-border-strong);
+  background: var(--echo-card);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.navbar-login-btn:hover {
+  border-color: var(--echo-teal);
+  color: var(--echo-teal);
+}
+
+/* Dashboard center links & API status */
+.dashboard-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.api-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--echo-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--echo-border);
+  white-space: nowrap;
+}
+
+.api-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.api-status-pill--teal {
+  background-color: var(--echo-teal-soft);
+  color: var(--echo-deep-teal);
+}
+
+.api-status-pill--teal .api-status-dot {
+  background-color: var(--echo-teal);
+}
+
+.api-status-pill--peach {
+  background-color: var(--echo-peach-soft);
+  color: var(--echo-deep-teal);
+}
+
+.api-status-pill--peach .api-status-dot {
+  background-color: var(--echo-coral);
+}
+
+.api-status-pill--coral {
+  background-color: var(--echo-coral-soft);
+  color: var(--echo-coral);
+}
+
+.api-status-pill--coral .api-status-dot {
+  background-color: var(--echo-coral);
+}
+
+.api-status-pill--neutral {
+  background-color: var(--echo-bg);
+  color: var(--echo-text-muted);
+}
+
+.api-status-pill--neutral .api-status-dot {
+  background-color: var(--echo-text-muted);
+}
+
+.navbar-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--echo-border);
+  background-color: var(--echo-bg);
+  color: var(--echo-deep-teal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.navbar-icon-btn:hover:not(:disabled) {
+  border-color: var(--echo-teal);
+  background-color: var(--echo-card);
+}
+
+.navbar-icon-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.is-spinning {
+  animation: echo-spin 0.9s linear infinite;
+}
+
+@keyframes echo-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--echo-radius-sm);
+  border: 1px solid var(--echo-border);
+  background: var(--echo-card);
+  color: var(--echo-deep-teal);
+}
+
+.mobile-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 24px 20px;
+  background: var(--echo-card);
+  border-top: 1px solid var(--echo-border);
+}
+
+.mobile-drawer.is-open {
+  display: flex;
+}
+
+@media (max-width: 960px) {
+  .navbar-right-group,
+  .dashboard-nav-links {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  .top-navbar-inner {
+    height: 68px;
+  }
+}
+
+@media (max-width: 540px) {
+  .api-status-pill {
+    display: none;
+  }
+}

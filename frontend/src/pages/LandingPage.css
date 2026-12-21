@@ -1,0 +1,439 @@
+.landing-page {
+  min-height: 100vh;
+  background-color: var(--echo-card);
+  color: var(--echo-deep-teal);
+}
+
+/* Hero Section — proportions & whitespace aligned with Reference Image 2 */
+.hero-section {
+  background: linear-gradient(180deg, #ffffff 0%, var(--echo-bg) 100%);
+  padding: 64px 0 84px;
+  border-bottom: 1px solid var(--echo-border);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 56px;
+}
+
+.hero-content {
+  text-align: left;
+  max-width: 580px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--echo-radius-pill);
+  background-color: var(--echo-card);
+  border: 1px solid var(--echo-border);
+  box-shadow: var(--echo-shadow-sm);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--echo-deep-teal);
+  margin-bottom: 24px;
+}
+
+.hero-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--echo-coral);
+  flex-shrink: 0;
+}
+
+.hero-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.1vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--echo-deep-teal);
+  margin-bottom: 22px;
+}
+
+.hero-heading-coral {
+  color: var(--echo-coral);
+}
+
+.hero-description {
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--echo-text-secondary);
+  margin-bottom: 32px;
+  max-width: 520px;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.hero-subnote {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--echo-text-muted);
+}
+
+/* Shared Section Layout */
+.landing-section {
+  padding: 84px 0;
+  background-color: var(--echo-card);
+}
+
+.landing-section--tinted {
+  background-color: var(--echo-bg);
+  border-top: 1px solid var(--echo-border);
+  border-bottom: 1px solid var(--echo-border);
+}
+
+.section-header {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 48px;
+}
+
+.section-eyebrow {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--echo-coral);
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-size: clamp(1.75rem, 3vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.section-subtitle {
+  font-size: 1.02rem;
+  color: var(--echo-text-secondary);
+  line-height: 1.6;
+}
+
+/* 1. How ECHO Works */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.step-card {
+  background-color: var(--echo-bg);
+  border: 1px solid var(--echo-border);
+  border-radius: var(--echo-radius-md);
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--echo-card);
+  border: 1px solid var(--echo-border);
+  color: var(--echo-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-number {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--echo-coral);
+  background-color: var(--echo-coral-soft);
+  padding: 4px 10px;
+  border-radius: var(--echo-radius-pill);
+}
+
+.step-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.step-desc {
+  font-size: 0.92rem;
+  color: var(--echo-text-secondary);
+  line-height: 1.55;
+}
+
+/* 2. Key Features */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.feature-card {
+  background-color: var(--echo-card);
+  border: 1px solid var(--echo-border);
+  border-radius: var(--echo-radius-md);
+  padding: 28px 24px;
+  box-shadow: var(--echo-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feature-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--echo-teal-soft);
+  color: var(--echo-deep-teal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feature-icon--peach {
+  background-color: var(--echo-peach-soft);
+  color: var(--echo-deep-teal);
+}
+
+.feature-icon--coral {
+  background-color: var(--echo-coral-soft);
+  color: var(--echo-coral);
+}
+
+.feature-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.feature-desc {
+  font-size: 0.92rem;
+  color: var(--echo-text-secondary);
+  line-height: 1.55;
+}
+
+/* 3. Why Choose ECHO? */
+.why-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.why-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.why-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: var(--echo-radius-md);
+  background-color: var(--echo-bg);
+  border: 1px solid var(--echo-border);
+}
+
+.why-item-icon {
+  color: var(--echo-teal);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.why-item-title {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.why-item-text {
+  font-size: 0.9rem;
+  color: var(--echo-text-secondary);
+}
+
+.why-highlight-card {
+  background: linear-gradient(155deg, var(--echo-deep-teal) 0%, var(--echo-teal) 100%);
+  color: var(--echo-card);
+  border-radius: var(--echo-radius-lg);
+  padding: 36px;
+  box-shadow: var(--echo-shadow-md);
+}
+
+.why-highlight-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: var(--echo-radius-pill);
+  background-color: rgba(247, 180, 156, 0.2);
+  color: var(--echo-peach);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.why-highlight-title {
+  color: var(--echo-card);
+  font-size: 1.55rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin-bottom: 14px;
+}
+
+.why-highlight-desc {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.96rem;
+  line-height: 1.6;
+  margin-bottom: 26px;
+}
+
+.why-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.why-metric-box {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.why-metric-val {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--echo-peach);
+}
+
+.why-metric-label {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* 4. CTA Section */
+.cta-section {
+  padding: 72px 0;
+  background-color: var(--echo-bg);
+}
+
+.cta-banner {
+  background-color: var(--echo-deep-teal);
+  color: var(--echo-card);
+  border-radius: 24px;
+  padding: 52px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  box-shadow: var(--echo-shadow-lg);
+}
+
+.cta-banner-title {
+  color: var(--echo-card);
+  font-size: clamp(1.6rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.cta-banner-sub {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 1rem;
+  max-width: 540px;
+}
+
+.cta-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* 5. Footer */
+.landing-footer {
+  background-color: var(--echo-card);
+  border-top: 1px solid var(--echo-border);
+  padding: 40px 0;
+}
+
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.footer-copy {
+  font-size: 0.88rem;
+  color: var(--echo-text-muted);
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--echo-text-secondary);
+}
+
+.footer-links a:hover {
+  color: var(--echo-deep-teal);
+}
+
+@media (max-width: 1024px) {
+  .hero-grid,
+  .why-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .steps-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 36px 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hero-section {
+    padding: 40px 0 56px;
+  }
+
+  .landing-section {
+    padding: 56px 0;
+  }
+
+  .steps-grid,
+  .features-grid,
+  .why-metrics {
+    grid-template-columns: 1fr;
+  }
+}
