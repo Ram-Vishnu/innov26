@@ -4,10 +4,14 @@ import os
 from typing import Optional
 from zoneinfo import ZoneInfo
 
+from pathlib import Path
+from dotenv import load_dotenv
 from fastapi import HTTPException
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
 
 LOCAL_TZ = ZoneInfo(os.getenv("APP_TIMEZONE", "Asia/Kolkata"))
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")

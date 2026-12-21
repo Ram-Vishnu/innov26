@@ -1,11 +1,21 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_PATH = BASE_DIR / ".env"
+load_dotenv(dotenv_path=ENV_PATH, override=True)
+
+print("ENV FILE EXISTS:", ENV_PATH.exists())
+print("GEMINI API KEY LOADED:", bool(os.getenv("GEMINI_API_KEY")))
+print("DATABASE URL LOADED:", bool(os.getenv("DATABASE_URL")))
+
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timezone
-import os
 from typing import Optional
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -16,8 +26,6 @@ from app.services.approval_service import approve_task, reject_task
 from app.core.database import Meeting, Task, get_db, init_db
 from app.services.developer_service import assign_developer, list_developers_context
 from app.services.sync_service import sync_task
-
-load_dotenv()
 
 LOCAL_TZ = ZoneInfo(os.getenv("APP_TIMEZONE", "Asia/Kolkata"))
 
