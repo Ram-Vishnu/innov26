@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
   Calendar,
@@ -97,10 +97,15 @@ export default function TasksPage() {
     cancelCalendarEvent,
   } = useWorkspace();
 
-  const [activeTab, setActiveTab] = useState('all'); // all | my | meeting | overdue
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => {
+    const t = searchParams.get('tab');
+    return ['all', 'my', 'meeting', 'overdue'].includes(t) ? t : 'all';
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('all');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(() => searchParams.get('status') || 'all');
+  const [deadlineFilter, setDeadlineFilter] = useState(() => searchParams.get('deadline') || 'all');
   const [selectedPerson, setSelectedPerson] = useState('all');
   const [filterOpen, setFilterOpen] = useState(false);
   const [openMenuTaskId, setOpenMenuTaskId] = useState(null);
@@ -202,6 +207,15 @@ export default function TasksPage() {
       base = base.filter((t) => t.status === statusFilter);
     }
 
+    if (deadlineFilter === 'due_today') {
+      const todayIso = new Date().toLocaleDateString('en-CA');
+      base = base.filter(
+        (t) => t.status !== 'completed' && String(t.due_date || '').slice(0, 10) === todayIso,
+      );
+    } else if (deadlineFilter === 'due_this_week') {
+      base = base.filter((t) => t.status !== 'completed' && isDueThisWeek(t.due_date));
+    }
+
     const q = searchQuery.trim().toLowerCase();
     if (!q) return base;
 
@@ -220,6 +234,7 @@ export default function TasksPage() {
     selectedPerson,
     priorityFilter,
     statusFilter,
+    deadlineFilter,
     searchQuery,
   ]);
 
@@ -511,7 +526,7 @@ export default function TasksPage() {
           </button>
           <button type="button" className="btn btn-primary" onClick={openProcessModal}>
             <Sparkles size={16} />
-            <span>Process Meeting</span>
+            <span>Analyze Meeting</span>
           </button>
         </div>
       </header>
@@ -699,6 +714,7 @@ export default function TasksPage() {
                         onClick={() => {
                           setPriorityFilter('all');
                           setStatusFilter('all');
+                          setDeadlineFilter('all');
                           setSelectedPerson('all');
                           setCurrentPage(1);
                           setFilterOpen(false);

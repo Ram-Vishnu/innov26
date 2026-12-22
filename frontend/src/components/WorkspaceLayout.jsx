@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, X } from 'lucide-react';
 import DashboardNavbar from './DashboardNavbar';
+import Footer from './Footer';
 import MediaUploadModal from './MediaUploadModal';
 import CalendarScheduleModal from './CalendarScheduleModal';
 import { CreateTaskModal, EditTaskModal, ProcessMeetingModal } from './MeetingModal';
@@ -577,6 +578,8 @@ export default function WorkspaceLayout() {
 
           <Outlet />
         </main>
+
+        <Footer variant="workspace" />
 
         <MediaUploadModal
           isOpen={mediaUploadOpen}

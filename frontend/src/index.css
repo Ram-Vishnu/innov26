@@ -162,3 +162,38 @@ button {
     padding: 0 16px;
   }
 }
+
+/* Smooth Scroll-Reveal Animations */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal--left {
+  transform: translateX(-24px);
+}
+
+.scroll-reveal--right {
+  transform: translateX(24px);
+}
+
+.scroll-reveal--scale {
+  transform: scale(0.96) translateY(14px);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

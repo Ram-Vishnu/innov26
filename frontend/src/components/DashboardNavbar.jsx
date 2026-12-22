@@ -8,7 +8,6 @@ import {
   LogOut,
   Menu,
   PlugZap,
-  RefreshCw,
   User,
   Video,
   X,
@@ -39,15 +38,10 @@ function getStoredUser() {
   } catch {
     // ignore malformed storage
   }
-  return { name: 'Ananya Rao', email: 'ananya@echo.ai' };
+  return { name: 'ECHO Member', email: 'workspace@echo.ai' };
 }
 
-export default function DashboardNavbar({
-  health,
-  isOfflineMode,
-  isRefreshing,
-  onRefresh,
-}) {
+export default function DashboardNavbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -76,21 +70,12 @@ export default function DashboardNavbar({
   }, []);
 
   const handleLogout = () => {
+    localStorage.removeItem('echo_auth_token');
     localStorage.removeItem('echo_user_preview');
     setProfileOpen(false);
     setMenuOpen(false);
     navigate('/');
   };
-
-  let statusLabel = 'Checking API...';
-  let statusTone = 'neutral';
-  if (isOfflineMode) {
-    statusLabel = 'Offline Preview';
-    statusTone = 'coral';
-  } else if (health) {
-    statusLabel = health.gemini_configured ? 'API & Gemini Ready' : 'API Connected (No Gemini Key)';
-    statusTone = health.gemini_configured ? 'teal' : 'peach';
-  }
 
   return (
     <header className="top-navbar top-navbar--dashboard">
@@ -111,22 +96,6 @@ export default function DashboardNavbar({
         </nav>
 
         <div className="navbar-actions">
-          <span className={`api-status-pill api-status-pill--${statusTone}`} title="Backend status">
-            <span className="api-status-dot" aria-hidden="true" />
-            <span>{statusLabel}</span>
-          </span>
-
-          <button
-            type="button"
-            className="navbar-icon-btn"
-            onClick={onRefresh}
-            disabled={isRefreshing}
-            aria-label="Refresh tasks from backend"
-            title="Refresh from backend"
-          >
-            <RefreshCw size={16} className={isRefreshing ? 'is-spinning' : ''} />
-          </button>
-
           {/* Profile Button + Dropdown */}
           <div className="profile-menu-wrap" ref={profileRef}>
             <button

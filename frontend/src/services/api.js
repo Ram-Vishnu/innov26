@@ -14,12 +14,15 @@ export class ApiError extends Error {
 
 async function request(endpoint, options = {}) {
   const url = `${API_BASE_URL}${endpoint}`;
+  const token = localStorage.getItem('echo_auth_token');
+  const authHeader = token ? { Authorization: `Bearer ${token}` } : {};
 
   let response;
   try {
     response = await fetch(url, {
       headers: {
         'Content-Type': 'application/json',
+        ...authHeader,
         ...options.headers,
       },
       ...options,
@@ -51,9 +54,29 @@ async function request(endpoint, options = {}) {
 export const echoApi = {
   baseUrl: API_BASE_URL,
 
-  // Health & Developers
+  // Health, Dashboard & Developers
   getHealth: () => request('/health'),
+  getDashboardSummary: () => request('/dashboard/summary'),
   getDevelopers: () => request('/developers'),
+
+  // Authentication (PostgreSQL users table + bcrypt + JWT)
+  register: ({ name, email, password }) =>
+    request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, email, password }),
+    }),
+  login: ({ email, password }) =>
+    request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    }),
+  getGoogleAuthConfig: () => request('/auth/google/config'),
+  googleLogin: (credential) =>
+    request('/auth/google', {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+    }),
+  getMe: () => request('/auth/me'),
 
   // Meetings
   getMeetings: () => request('/meetings'),

@@ -62,7 +62,7 @@ export default function DashboardPage() {
             <div className="dash-hero-actions">
               <button type="button" className="btn btn-primary" onClick={openProcessModal}>
                 <Sparkles size={17} />
-                <span>Process a Meeting</span>
+                <span>Analyze Meeting</span>
               </button>
               <Link to="/meetings" className="btn btn-secondary">
                 <Video size={17} />
@@ -81,7 +81,7 @@ export default function DashboardPage() {
         <div className="dash-upload-accent dash-upload-accent--right" aria-hidden="true" />
 
         <div className="dash-wide-container dash-upload-grid">
-          <div className="dash-upload-media">
+          <div className="dash-upload-media scroll-reveal scroll-reveal--left">
             <img
               src={UPLOAD_SECTION_IMAGE}
               alt="Studio microphone ready for meeting recording upload"
@@ -94,7 +94,7 @@ export default function DashboardPage() {
             />
           </div>
 
-          <div className="dash-upload-copy">
+          <div className="dash-upload-copy scroll-reveal scroll-reveal--right">
             <span className="dash-eyebrow">Recorded Meeting Upload</span>
             <h2 id="upload-meeting-heading" className="dash-upload-heading">
               Upload Your Meeting
@@ -118,7 +118,7 @@ export default function DashboardPage() {
       {/* 3. Full-Width Recent Meetings Section (Clean Open Rows) */}
       <section className="dash-recent-band">
         <div className="dash-wide-container">
-          <div className="dash-recent-header">
+          <div className="dash-recent-header scroll-reveal">
             <div>
               <h2 className="dash-recent-heading">Recent Meetings</h2>
               <p className="dash-recent-sub">
@@ -143,10 +143,14 @@ export default function DashboardPage() {
             </div>
           ) : (
             <div className="recent-meetings-rows">
-              {recentMeetings.map((meeting) => {
+              {recentMeetings.map((meeting, idx) => {
                 const badge = getMeetingBadge(meeting);
                 return (
-                  <article key={meeting.meeting_id} className="recent-meeting-row">
+                  <article
+                    key={meeting.meeting_id}
+                    className="recent-meeting-row scroll-reveal"
+                    style={{ '--reveal-delay': `${idx * 70}ms` }}
+                  >
                     <div className="recent-meeting-left">
                       <div className="recent-meeting-icon" aria-hidden="true">
                         <Sparkles size={18} />

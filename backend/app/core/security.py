@@ -1,10 +1,65 @@
 import base64
+from datetime import datetime, timedelta, timezone
 import hashlib
 import os
 import secrets
 from typing import Optional
 
+import bcrypt
 from cryptography.fernet import Fernet, InvalidToken
+import jwt
+
+JWT_ALGORITHM = "HS256"
+JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "24"))
+
+
+def _get_jwt_secret() -> str:
+    configured = os.getenv("JWT_SECRET_KEY", "").strip()
+    if configured:
+        return configured
+    # Fallback derived from TOKEN_ENCRYPTION_KEY or DATABASE_URL for local development.
+    # Always set JWT_SECRET_KEY in backend/.env for production.
+    seed = os.getenv("TOKEN_ENCRYPTION_KEY") or os.getenv("DATABASE_URL") or "echo-dev-jwt-secret"
+    return hashlib.sha256(f"echo-jwt:{seed}".encode("utf-8")).hexdigest()
+
+
+def hash_password(plain_password: str) -> str:
+    salt = bcrypt.gensalt()
+    hashed = bcrypt.hashpw(plain_password.encode("utf-8"), salt)
+    return hashed.decode("utf-8")
+
+
+def verify_password(plain_password: str, password_hash: str) -> bool:
+    if not plain_password or not password_hash:
+        return False
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), password_hash.encode("utf-8"))
+    except ValueError:
+        return False
+
+
+def create_access_token(
+    *,
+    user_id: int,
+    email: str,
+    name: str,
+    role: str = "user",
+    expires_hours: int = JWT_EXPIRE_HOURS,
+) -> str:
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(user_id),
+        "email": email,
+        "name": name,
+        "role": role or "user",
+        "iat": now,
+        "exp": now + timedelta(hours=expires_hours),
+    }
+    return jwt.encode(payload, _get_jwt_secret(), algorithm=JWT_ALGORITHM)
+
+
+def decode_access_token(token: str) -> dict:
+    return jwt.decode(token, _get_jwt_secret(), algorithms=[JWT_ALGORITHM])
 
 
 def _get_fernet() -> Fernet:
@@ -12,15 +67,11 @@ def _get_fernet() -> Fernet:
     configured = os.getenv("TOKEN_ENCRYPTION_KEY", "").strip()
     if configured:
         try:
-            # Accept a valid 32-byte url-safe base64 Fernet key directly
             return Fernet(configured.encode("utf-8"))
         except Exception:
-            # Otherwise derive a stable 32-byte key from the configured passphrase
             digest = hashlib.sha256(configured.encode("utf-8")).digest()
             return Fernet(base64.urlsafe_b64encode(digest))
 
-    # Development fallback derived from process env so existing local setups keep working.
-    # Always set TOKEN_ENCRYPTION_KEY in .env for production security.
     fallback_seed = os.getenv("DATABASE_URL", "echo-local-dev-key-change-me")
     digest = hashlib.sha256(f"echo-token-enc:{fallback_seed}".encode("utf-8")).digest()
     return Fernet(base64.urlsafe_b64encode(digest))

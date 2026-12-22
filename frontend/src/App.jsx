@@ -8,8 +8,10 @@ import MeetingDetailsPage from './pages/MeetingDetailsPage';
 import TasksPage from './pages/TasksPage';
 import InsightsPage from './pages/InsightsPage';
 import IntegrationsPage from './pages/IntegrationsPage';
+import { useScrollReveal } from './utils/useScrollReveal';
 
 export default function App() {
+  useScrollReveal();
   return (
     <BrowserRouter>
       <Routes>

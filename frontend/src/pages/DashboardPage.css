@@ -1,11 +1,14 @@
 .dashboard-page {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: var(--echo-bg);
   color: var(--echo-deep-teal);
 }
 
 .dashboard-shell {
   width: 100%;
+  flex: 1;
 }
 
 .workspace-alerts {

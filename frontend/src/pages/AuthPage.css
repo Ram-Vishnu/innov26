@@ -1,13 +1,19 @@
 .auth-page {
   min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 20px;
+  flex-direction: column;
   background:
     radial-gradient(circle at 15% 15%, rgba(19, 111, 99, 0.08) 0%, transparent 45%),
     radial-gradient(circle at 85% 85%, rgba(247, 180, 156, 0.24) 0%, transparent 48%),
     var(--echo-bg);
+}
+
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
 }
 
 .auth-card {
@@ -206,6 +212,17 @@
   flex: 1;
   height: 1px;
   background-color: var(--echo-border);
+}
+
+.auth-google-gis-wrap {
+  display: none;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+
+.auth-google-gis-wrap.is-ready {
+  display: flex;
 }
 
 .auth-google-btn {

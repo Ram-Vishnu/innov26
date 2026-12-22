@@ -165,7 +165,7 @@ export default function LandingPage() {
         {/* 1. How ECHO Works */}
         <section className="landing-section" id="how-it-works">
           <div className="echo-container">
-            <div className="section-header">
+            <div className="section-header scroll-reveal">
               <span className="section-eyebrow">How ECHO Works</span>
               <h2 className="section-title">From meeting transcript to tracked execution</h2>
               <p className="section-subtitle">
@@ -175,8 +175,12 @@ export default function LandingPage() {
             </div>
 
             <div className="steps-grid">
-              {howItWorksSteps.map(({ step, title, description, icon: Icon }) => (
-                <article key={step} className="step-card">
+              {howItWorksSteps.map(({ step, title, description, icon: Icon }, idx) => (
+                <article
+                  key={step}
+                  className="step-card scroll-reveal"
+                  style={{ '--reveal-delay': `${idx * 80}ms` }}
+                >
                   <div className="step-top">
                     <div className="step-icon-box" aria-hidden="true">
                       <Icon size={20} />
@@ -194,7 +198,7 @@ export default function LandingPage() {
         {/* 2. Key Features */}
         <section className="landing-section landing-section--tinted" id="features">
           <div className="echo-container">
-            <div className="section-header">
+            <div className="section-header scroll-reveal">
               <span className="section-eyebrow">Key Features</span>
               <h2 className="section-title">Everything your team needs after the call ends</h2>
               <p className="section-subtitle">
@@ -204,8 +208,12 @@ export default function LandingPage() {
             </div>
 
             <div className="features-grid">
-              {keyFeatures.map(({ title, description, icon: Icon, tone }) => (
-                <article key={title} className="feature-card">
+              {keyFeatures.map(({ title, description, icon: Icon, tone }, idx) => (
+                <article
+                  key={title}
+                  className="feature-card scroll-reveal"
+                  style={{ '--reveal-delay': `${(idx % 3) * 80}ms` }}
+                >
                   <div
                     className={`feature-icon ${tone !== 'teal' ? `feature-icon--${tone}` : ''}`}
                     aria-hidden="true"
@@ -223,7 +231,7 @@ export default function LandingPage() {
         {/* 3. Why Choose ECHO? */}
         <section className="landing-section" id="product">
           <div className="echo-container why-grid">
-            <div>
+            <div className="scroll-reveal scroll-reveal--left">
               <span className="section-eyebrow">Why Choose ECHO?</span>
               <h2 className="section-title">Calm clarity across every meeting</h2>
               <p className="section-subtitle" style={{ marginBottom: '28px' }}>
@@ -244,7 +252,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="why-highlight-card">
+            <div className="why-highlight-card scroll-reveal scroll-reveal--right">
               <span className="why-highlight-badge">Built for Modern Teams</span>
               <h3 className="why-highlight-title">
                 One conversation. Multiple actionable outcomes.
@@ -271,7 +279,7 @@ export default function LandingPage() {
         {/* 4. Call-to-action Section */}
         <section className="cta-section">
           <div className="echo-container">
-            <div className="cta-banner">
+            <div className="cta-banner scroll-reveal scroll-reveal--scale">
               <div>
                 <h2 className="cta-banner-title">
                   Ready to turn every meeting into meaningful action?
